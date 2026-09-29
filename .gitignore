@@ -1,0 +1,28 @@
+# Python cache
+__pycache__/
+*.pyc
+
+# Virtual environments
+venv/
+.venv/
+
+# Large videos and media
+*.mp4
+*.avi
+*.mkv
+external_videos/
+
+# Model weights
+*.pt
+*.pth
+
+# Application Outputs and Logs
+boxmot/runs/
+runs/
+logs/
+*.csv
+*.json
+
+# OS generated files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Traffic Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/static/dashboard.css">
+  <style>
+    .run-select {
+      background: transparent;
+      color: inherit;
+      border: none;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+      padding: 0 4px;
+    }
+    .run-select option {
+      background: #1a1e29;
+      color: #f0f2f5;
+    }
+    [data-theme="light"] .run-select option {
+      background: #ffffff;
+      color: #111827;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Traffic Intelligence home">
+        <span class="brand-mark">TI</span>
+        <span><strong>Traffic Intelligence</strong><small>Tracking operations</small></span>
+      </a>
+      <div class="topbar-actions">
+        <span class="run-badge">
+          <i></i> Run / 
+          <select id="runSelect" class="run-select" aria-label="Select tracking run" onchange="window.location.href='/?run=' + encodeURIComponent(this.value)">
+            {% for r in all_runs %}
+            <option value="{{ r }}" {% if r == run_name %}selected{% endif %}>{{ r }}</option>
+            {% endfor %}
+          </select>
+        </span>
+        <button id="themeToggle" class="theme-button" type="button">Light mode</button>
+      </div>
+    </header>
+
+    <main class="dashboard-container">
+      <section class="hero">
+        <div>
+          <p class="eyebrow">ANALYTICS OVERVIEW</p>
+          <h1>Make every tracked vehicle<br><span>auditable.</span></h1>
+          <p class="hero-copy">Review tracker events, rule-based safety signals, and lane consistency from the latest
+            analysis run.</p>
+        </div>
+        <div class="hero-status">
+          <span class="status-dot"></span>
+          <div><strong>Analysis loaded</strong><small>{{ prediction_data | length }} behavior evaluations
+              available</small></div>
+        </div>
+      </section>
+
+      <section class="metrics-grid" aria-label="Run summary">
+        <article class="metric-card amber"><span>Occlusions</span><strong>{{ occlusion_audit.occlusion_events if
+            occlusion_audit else 0 }}</strong><small>verified transition starts</small></article>
+        <article class="metric-card green"><span>Recoveries</span><strong>{{ occlusion_audit.recovered_occlusions if
+            occlusion_audit else 0 }}</strong><small>returned after an occlusion</small></article>
+        <article class="metric-card blue"><span>Recovery rate</span><strong>{% if occlusion_audit and
+            occlusion_audit.occlusion_recovery_rate is not none %}{{
+            '%.0f'|format(occlusion_audit.occlusion_recovery_rate * 100) }}%{% else %}—{% endif
+            %}</strong><small>requires a valid occlusion</small></article>
+        <article
+          class="metric-card {% if occlusion_audit and (occlusion_audit.invalid_reappearances or occlusion_audit.duplicate_occlusion_rows) %}red{% else %}green{% endif %}">
+          <span>Log quality</span><strong>{{ (occlusion_audit.invalid_reappearances +
+            occlusion_audit.duplicate_occlusion_rows) if occlusion_audit else 0 }}</strong><small>invalid or duplicate
+            rows</small></article>
+      </section>
+
+      {% if occlusion_audit and (occlusion_audit.invalid_reappearances or occlusion_audit.duplicate_occlusion_rows) %}
+      <aside class="quality-alert"><strong>Legacy log detected.</strong> {{ occlusion_audit.invalid_reappearances }}
+        invalid reappearances and {{ occlusion_audit.duplicate_occlusion_rows }} duplicate rows are excluded. Run
+        tracking again to create a clean audit trail.</aside>
+      {% endif %}
+
+      <nav class="tab-nav" aria-label="Dashboard sections">
+        <button class="active" data-bs-toggle="tab" data-bs-target="#overview" type="button">Overview</button>
+        <button data-bs-toggle="tab" data-bs-target="#video" type="button">Tracked video</button>
+        <button data-bs-toggle="tab" data-bs-target="#occlusions" type="button">Occlusions</button>
+        <button data-bs-toggle="tab" data-bs-target="#planning" type="button">Safety signals</button>
+        <button data-bs-toggle="tab" data-bs-target="#lane" type="button">Lane checks</button>
+        <button data-bs-toggle="tab" data-bs-target="#prediction" type="button">Predictions</button>
+        <button data-bs-toggle="tab" data-bs-target="#occlusion-events" type="button">Event log</button>
+      </nav>
+
+      <div class="tab-content">
+        <section class="tab-pane fade show active" id="overview">
+          <div class="content-grid">
+            <article class="panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">RUN ACTIVITY</p>
+                  <h2>Signal coverage</h2>
+                </div>
+              </div>
+              <div class="coverage-list">
+                <div><span>Lane observations</span><strong>{{ lane_data | length }}</strong></div>
+                <div><span>Behavior predictions</span><strong>{{ prediction_data | length }}</strong></div>
+                <div><span>Safety advisories</span><strong>{{ planning_data | length }}</strong></div>
+                <div><span>Raw event rows</span><strong>{{ occlusion_data | length }}</strong></div>
+              </div>
+            </article>
+            <article class="panel methodology-panel">
+              <p class="eyebrow">INTERPRETATION</p>
+              <h2>What these numbers mean</h2>
+              <p>Occlusion metrics come from tracker state transitions. Behavior and risk values are explainable
+                rule-based signals, not calibrated model accuracy.</p>
+              <a href="{{ occlusion_file }}" download>Download audit log <span>→</span></a>
+            </article>
+          </div>
+        </section>
+
+        <section class="tab-pane fade" id="video">
+          <article class="panel video-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">VISUAL REVIEW</p>
+                <h2>Tracked output</h2>
+              </div>
+            </div>
+            <div class="video-compare">
+              <div class="video-card">
+                <header><strong>Original CV input</strong><span>RAW VIDEO</span></header>{% if input_video_path %}<video
+                  controls preload="metadata">
+                  <source src="{{ input_video_path }}" type="video/mp4">Your browser does not support video.
+                </video>{% else %}<p class="empty-state">Input video unavailable.</p>{% endif %}
+              </div>
+              <div class="video-card">
+                <header><strong>Tracked output</strong><span>BOUNDING BOXES + IDs</span></header>{% if video_file
+                %}<video controls preload="metadata">
+                  <source src="{{ video_path }}" type="video/mp4">Your browser does not support video.
+                </video>{% else %}<p class="empty-state">No tracked video was saved for this run.</p>{% endif %}
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <section class="tab-pane fade" id="occlusions">{% if occlusion_data %}<article class="panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">TRACK LIFECYCLE</p>
+                <h2>Occlusion review</h2>
+              </div><a class="download-link" href="{{ occlusion_file }}" download>Download JSON</a>
+            </div>
+            <p class="hero-copy">Review state changes here, then compare the raw and annotated streams in the tracked
+              video tab.</p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Frame</th>
+                    <th>Track</th>
+                    <th>State</th>
+                  </tr>
+                </thead>
+                <tbody>{% for row in occlusion_data %}<tr>
+                    <td>{{ row.frame }}</td>
+                    <td>#{{ row.track_id }}</td>
+                    <td><span class="risk {{ 'medium' if row.status == 'occluded' else 'low' }}">{{ row.status }}</span>
+                    </td>
+                  </tr>{% endfor %}</tbody>
+              </table>
+            </div>
+          </article>{% else %}<p class="empty-state">No occlusion events were recorded for this run.</p>{% endif %}
+        </section>
+
+        <section class="tab-pane fade" id="planning">{% if planning_data %}<article class="panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">RULE-BASED OUTPUT</p>
+                <h2>Safety advisories</h2>
+              </div><a class="download-link" href="{{ planning_file }}" download>Download CSV</a>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Frame</th>
+                    <th>Track</th>
+                    <th>Risk</th>
+                    <th>Advisory</th>
+                  </tr>
+                </thead>
+                <tbody>{% for row in planning_data %}<tr>
+                    <td>{{ row.frame }}</td>
+                    <td>#{{ row.track_id }}</td>
+                    <td><span class="risk {{ row.risk_level | lower }}">{{ row.risk_level }}</span></td>
+                    <td>{{ row.advisory }}</td>
+                  </tr>{% endfor %}</tbody>
+              </table>
+            </div>
+          </article>{% else %}<p class="empty-state">No planning data available.</p>{% endif %}</section>
+
+        <section class="tab-pane fade" id="lane">{% if lane_data %}<article class="panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">CONSISTENCY CHECK</p>
+                <h2>Lane observations</h2>
+              </div><a class="download-link" href="{{ lane_file }}" download>Download CSV</a>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Frame</th>
+                    <th>Track</th>
+                    <th>Previous</th>
+                    <th>Current</th>
+                    <th>Result</th>
+                  </tr>
+                </thead>
+                <tbody>{% for row in lane_data %}<tr>
+                    <td>{{ row.frame }}</td>
+                    <td>#{{ row.track_id }}</td>
+                    <td>{{ row.prev_lane or '—' }}</td>
+                    <td>{{ row.curr_lane }}</td>
+                    <td><span class="risk low">{{ row.event }}</span></td>
+                  </tr>{% endfor %}</tbody>
+              </table>
+            </div>
+          </article>{% else %}<p class="empty-state">No lane data available.</p>{% endif %}</section>
+
+        <section class="tab-pane fade" id="prediction">{% if prediction_data %}<article class="panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">HEURISTIC OUTPUT</p>
+                <h2>Behavior predictions</h2>
+              </div><a class="download-link" href="{{ prediction_file }}" download>Download CSV</a>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Frame</th>
+                    <th>Track</th>
+                    <th>Keep lane</th>
+                    <th>Lane change</th>
+                    <th>Slow down</th>
+                  </tr>
+                </thead>
+                <tbody>{% for row in prediction_data %}<tr>
+                    <td>{{ row.frame }}</td>
+                    <td>#{{ row.track_id }}</td>
+                    <td>{{ row.KEEP_LANE }}</td>
+                    <td>{{ row.LANE_CHANGE }}</td>
+                    <td>{{ row.SLOW_DOWN }}</td>
+                  </tr>{% endfor %}</tbody>
+              </table>
+            </div>
+          </article>{% else %}<p class="empty-state">No prediction data available.</p>{% endif %}</section>
+
+        <section class="tab-pane fade" id="occlusion-events">{% if occlusion_data %}<article class="panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">AUDIT TRAIL</p>
+                <h2>Occlusion events</h2>
+              </div><a class="download-link" href="{{ occlusion_file }}" download>Download JSON</a>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Frame</th>
+                    <th>Track</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>{% for row in occlusion_data %}<tr>
+                    <td>{{ row.frame }}</td>
+                    <td>#{{ row.track_id }}</td>
+                    <td><span class="risk {{ 'medium' if row.status == 'occluded' else 'low' }}">{{ row.status }}</span>
+                    </td>
+                  </tr>{% endfor %}</tbody>
+              </table>
+            </div>
+          </article>{% else %}<p class="empty-state">No occlusion data available.</p>{% endif %}</section>
+      </div>
+    </main>
+  </div>
+  <script>
+    const toggle = document.getElementById('themeToggle');
+    const root = document.documentElement;
+    const setTheme = (theme) => { root.dataset.theme = theme; toggle.textContent = theme === 'dark' ? 'Light mode' : 'Dark mode'; localStorage.setItem('traffic-theme', theme); };
+    setTheme(localStorage.getItem('traffic-theme') || 'dark');
+    toggle.addEventListener('click', () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark'));
+
+    // Local tab controller: works even when the computer has no internet access.
+    const tabButtons = document.querySelectorAll('.tab-nav button');
+    const tabPanes = document.querySelectorAll('.tab-content > .tab-pane');
+    tabButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        const target = document.querySelector(button.dataset.bsTarget);
+        if (!target) return;
+        tabButtons.forEach((item) => item.classList.remove('active'));
+        tabPanes.forEach((pane) => pane.classList.remove('show', 'active'));
+        button.classList.add('active');
+        target.classList.add('show', 'active');
+      });
+    });
+  </script>
+</body>
+
+</html>

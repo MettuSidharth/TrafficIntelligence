@@ -1,0 +1,6 @@
+# Install the local BoxMOT package first; it declares tracker dependencies.
+-e ./boxmot
+
+# Dashboard and utility dependencies used by this repository.
+Flask>=3.0,<4.0
+opencv-python>=4.8,<5.0
