@@ -6,122 +6,146 @@ A computer-vision system for **vehicle detection, multi-object tracking, occlusi
 
 Built with **YOLOv8, OC-SORT, OpenCV, Python, and Flask**, the system processes traffic video, maintains vehicle identities, records tracking events, analyzes vehicle behavior using transparent heuristics, and presents the results through an interactive analytics dashboard.
 
-> **Project Status:** Research/academic prototype
+> **Project Status:** Research / academic prototype
 > **Behavior prediction and planning:** Explainable rule-based heuristics, not trained prediction models.
 
 ---
 
-## 🎥 Demo
+## 📸 Project Showcase
 
-> **Live Demo:** Coming soon
-> **Demo Video:** Coming soon
+### 1. Detection & Multi-Object Tracking
 
-A demonstration video and live dashboard will be added here once the deployment is finalized.
+The original traffic scene compared with the YOLOv8 + OC-SORT tracking output.
 
----
-
-## 📸 Dashboard Preview
-
-<!-- Add screenshots here after capturing them -->
-
-| Tracking Dashboard       | Tracked Output               |
-| ------------------------ | ---------------------------- |
-| Add dashboard screenshot | Add tracked-video screenshot |
-
-| Occlusion Analysis | Safety & Behavior Analysis |
-| ------------------ | -------------------------- |
-| Add screenshot     | Add screenshot             |
+![Original vs YOLO + OC-SORT Tracking](docs/images/tracking-comparison.png)
 
 ---
 
-## 🎯 What Does This Project Do?
+### 2. Traffic Intelligence Dashboard
 
-Traffic videos contain multiple vehicles that need to be detected and tracked consistently over time. Dense traffic creates additional challenges such as:
+The Flask dashboard provides an overview of occlusions, recoveries, behavior evaluations, safety advisories, lane observations, and audit information.
 
-* Vehicle occlusion
-* Identity switches
-* Temporary disappearance of vehicles
-* Implausible lane transitions
-* Complex vehicle interactions
+![Traffic Intelligence Dashboard](docs/images/dashboard.png)
 
-**TrafficIntelligence** combines several processing stages into one pipeline:
+---
+
+### 3. Generated Analysis Logs
+
+The system produces structured analysis logs for prediction, planning, and occlusion events.
+
+![Generated Analysis Logs](docs/images/analysis-logs.png)
+
+---
+
+## 🧠 System Pipeline
+
+The system follows an integrated **Perception → Prediction → Planning** pipeline.
 
 ```text
-Traffic Video
-      │
-      ▼
-┌───────────────┐
-│    YOLOv8     │
-│   Detection   │
-└───────┬───────┘
-        ▼
-┌───────────────┐
-│    OC-SORT    │
-│    Tracking   │
-└───────┬───────┘
-        │
-        ├──────────────┐
-        ▼              ▼
-┌───────────────┐  ┌───────────────┐
-│   Occlusion   │  │ Lane-Region   │
-│    Analysis   │  │  Consistency  │
-└───────┬───────┘  └───────┬───────┘
-        │                  │
-        └────────┬─────────┘
-                 ▼
-       ┌──────────────────┐
-       │ Behavior Analysis│
-       │   & Heuristics   │
-       └────────┬─────────┘
-                ▼
-       ┌──────────────────┐
-       │ Risk Assessment  │
-       │ & Safety Signals │
-       └────────┬─────────┘
-                ▼
-       ┌──────────────────┐
-       │ Flask Analytics  │
-       │    Dashboard     │
-       └──────────────────┘
+                 Traffic Video
+                      │
+                      ▼
+              ┌───────────────┐
+              │    YOLOv8     │
+              │    Detection  │
+              └───────┬───────┘
+                      │
+                      ▼
+              ┌───────────────┐
+              │   OC-SORT     │
+              │    Tracking   │
+              └───────┬───────┘
+                      │
+                      ▼
+          ┌─────────────────────────┐
+          │ Occlusion & Lane Checks │
+          └────────────┬────────────┘
+                       │
+                       ▼
+              ┌────────────────┐
+              │    Behavior    │
+              │    Analysis    │
+              └───────┬────────┘
+                      │
+                      ▼
+              ┌────────────────┐
+              │ Risk-Sensitive │
+              │    Planning    │
+              └───────┬────────┘
+                      │
+                      ▼
+             ┌──────────────────┐
+             │ Analytics Dashboard│
+             └──────────────────┘
 ```
 
 ---
 
-## ✨ Key Features
+## 🔍 Key Features
 
-### 🎯 Vehicle Detection
+### 🚘 Vehicle Detection
 
-Uses **YOLOv8** to detect vehicles in traffic footage.
+Uses **YOLOv8** to detect vehicles in traffic video frames.
 
-### 🚘 Multi-Object Tracking
+The system identifies objects such as:
 
-Uses an **OC-SORT-compatible tracker through BoxMOT** to maintain vehicle identities across frames.
+* Cars
+* Trucks
+* Buses
+* Motorcycles
+
+---
+
+### 🎯 Multi-Object Tracking
+
+Uses **OC-SORT through BoxMOT** to maintain vehicle identities across frames.
+
+The tracking stage generates:
+
+* Bounding boxes
+* Track IDs
+* Vehicle trajectories
+* Frame-level tracking information
+
+---
 
 ### 👁️ Occlusion-Aware Tracking
 
-Records vehicle occlusion states and tracks reappearance events to analyze whether temporarily hidden vehicles return under the same identity.
+The system records vehicle tracking state transitions to identify temporary occlusions and subsequent reappearances.
+
+This helps analyze situations where vehicles temporarily disappear from the detector or tracker.
+
+---
 
 ### 🛣️ Lane Consistency Analysis
 
-Uses lane-region information to identify potentially implausible vehicle transitions and tracking behavior.
+Vehicle trajectories are checked against lane regions to identify potentially inconsistent movements or implausible lane transitions.
+
+The system records lane observations for later analysis through the dashboard.
+
+---
 
 ### 🧠 Behavior Analysis
 
-Analyzes recent vehicle motion and lane information to estimate heuristic behavior scores such as:
+Vehicle motion and lane information are used to estimate possible behavior such as:
 
-* Continue in lane
+* Continue in the same lane
 * Lane change
 * Slow down
 
-These are **explainable heuristic scores and are not calibrated probabilities**.
+These are **explainable heuristic scores**, not calibrated probabilities from a trained behavior-prediction model.
 
-### ⚠️ Risk-Sensitive Safety Advisories
+---
 
-Converts behavior signals into rule-based risk levels:
+### ⚠️ Risk-Sensitive Planning
 
-* Low Risk
-* Medium Risk
-* High Risk
+Behavior signals are converted into rule-based safety advisories.
+
+Example risk levels:
+
+* Low
+* Medium
+* High
 
 Example advisories include:
 
@@ -129,77 +153,20 @@ Example advisories include:
 * Prepare to slow down
 * Increase following distance
 
-These outputs are intended for **analysis and decision-support visualization**, not real-world vehicle control.
-
-### 📊 Analytics Dashboard
-
-The Flask dashboard provides views for:
-
-* Overview
-* Tracked video
-* Occlusion analysis
-* Safety signals
-* Lane checks
-* Behavior predictions
-* Event logs
+This module is intended for **traffic analysis and decision-support visualization**, not real-world autonomous vehicle control.
 
 ---
 
-## 🧠 System Pipeline
-
-### 1. Perception
-
-The perception stage processes traffic video using:
-
-* YOLOv8 vehicle detection
-* OC-SORT multi-object tracking
-* Occlusion-aware tracking
-* Lane-region consistency logging
-
-The output includes vehicle trajectories, identities, and diagnostic events.
-
-### 2. Behavior Analysis
-
-The system analyzes vehicle motion and lane information to estimate heuristic behavior scores.
-
-Possible behaviors include:
-
-* Keep lane
-* Lane change
-* Slow down
-
-These scores are transparent rule-based signals rather than outputs from a trained behavior-prediction model.
-
-### 3. Risk-Sensitive Planning
-
-Behavior signals are converted into rule-based safety advisories.
-
-Example:
-
-```text
-Vehicle behavior
-       ↓
-Risk assessment
-       ↓
-Low / Medium / High Risk
-       ↓
-Safety advisory
-```
-
-This module is a **decision-support demonstration** and should not be used for autonomous vehicle control.
-
----
-
-## 🛠️ Tech Stack
+## ⚙️ Technologies Used
 
 | Technology | Purpose               |
 | ---------- | --------------------- |
 | Python     | Core implementation   |
 | YOLOv8     | Vehicle detection     |
 | OC-SORT    | Multi-object tracking |
-| BoxMOT     | Tracking framework    |
+| BoxMOT     | Tracker integration   |
 | OpenCV     | Video processing      |
-| NumPy      | Numerical processing  |
+| NumPy      | Numerical operations  |
 | Pandas     | Data analysis         |
 | Flask      | Analytics dashboard   |
 
@@ -211,33 +178,35 @@ This module is a **decision-support demonstration** and should not be used for a
 TrafficIntelligence/
 │
 ├── boxmot/
-│   └── runs/
-│       └── ...
+│   └── ...                    # Tracking framework
 │
 ├── eval/
-│   ├── evaluate_metrics.py
-│   └── ANNOTATION_GUIDE.md
+│   ├── evaluate_metrics.py    # Occlusion/event evaluation
+│   └── ANNOTATION_GUIDE.md    # Ground-truth evaluation guide
 │
 ├── external_videos/
-│   └── ...
+│   └── ...                    # External traffic inputs
 │
 ├── logs/
-│   └── ...
-│
-├── templates/
-│   └── dashboard.html
+│   └── ...                    # Analysis logs
 │
 ├── static/
-│   └── ...
+│   └── ...                    # Dashboard styling/assets
 │
-├── dashboard.py
+├── templates/
+│   └── dashboard.html         # Dashboard interface
+│
+├── docs/
+│   └── images/
+│       ├── tracking-comparison.png
+│       ├── dashboard.png
+│       └── analysis-logs.png
+│
+├── dashboard.py               # Flask analytics dashboard
 ├── requirements.txt
-├── README.md
 ├── .gitignore
-└── ...
+└── README.md
 ```
-
-Generated videos, CSV outputs, and run artifacts are excluded from version control where appropriate.
 
 ---
 
@@ -250,18 +219,16 @@ git clone https://github.com/MettuSidharth/TrafficIntelligence.git
 cd TrafficIntelligence
 ```
 
-### 2. Create a Python environment
-
-Python **3.9–3.12** is recommended for this project.
+### 2. Create a virtual environment
 
 ```bash
-python -m venv venv
+python -m venv .venv
 ```
 
 Activate it on Windows:
 
-```powershell
-venv\Scripts\activate
+```bash
+.venv\Scripts\activate
 ```
 
 ### 3. Install dependencies
@@ -270,13 +237,13 @@ venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-### 4. Start the dashboard
+### 4. Start the analytics dashboard
 
 ```bash
 python dashboard.py
 ```
 
-Open:
+Then open:
 
 ```text
 http://127.0.0.1:5000
@@ -288,44 +255,42 @@ http://127.0.0.1:5000
 
 ### 🎥 Annotated Tracking Videos
 
-The tracking pipeline can produce annotated videos containing:
+The tracking pipeline produces annotated videos containing:
 
 * Vehicle bounding boxes
-* Vehicle IDs
+* Unique vehicle IDs
 * Tracking information
-* Trajectory information
-* Occlusion-related visualization
+* Vehicle trajectories
+* Occlusion-related information
 
-### 📄 Structured Logs
+---
 
-The system produces structured logs for downstream analysis, including:
+### 📄 Analysis Logs
 
-* Prediction logs
-* Planning/risk logs
-* Lane validation logs
-* Occlusion event logs
+The system generates structured logs that can be used for traffic analysis.
 
-These logs support visualization, auditing, and further evaluation.
+Typical outputs include:
+
+| Log                       | Purpose                           |
+| ------------------------- | --------------------------------- |
+| `prediction_log.csv`      | Vehicle behavior analysis         |
+| `planning_log.csv`        | Risk levels and safety advisories |
+| `lane_validation_log.csv` | Lane consistency observations     |
+| `occlusion_log.json`      | Occlusion and reappearance events |
+
+These logs provide an auditable record of the analysis pipeline.
 
 ---
 
 ## 📈 Evaluation
 
-The current evaluator focuses on **occlusion-event ordering**.
+The current evaluator validates **event ordering** for occlusion recovery.
 
-An occlusion recovery is counted when an:
+A recovery is counted only when an `occluded` event is followed by a `reappeared` event for the same tracking ID.
 
-```text
-occluded
-    ↓
-reappeared
-```
+The current evaluation **does not claim true tracking accuracy or ID-switch accuracy**.
 
-event occurs for the same vehicle ID.
-
-The current evaluator **does not calculate true tracking accuracy or ID-switch accuracy**.
-
-Therefore, this project does not currently claim benchmark values for:
+Metrics such as:
 
 * HOTA
 * MOTA
@@ -334,72 +299,79 @@ Therefore, this project does not currently claim benchmark values for:
 * Precision
 * Recall
 
-To perform those evaluations, a held-out video should first be annotated in a compatible ground-truth format and the tracker output should then be compared against those annotations.
+require a held-out dataset with annotated ground truth.
 
-See:
-
-[Annotation & Evaluation Guide](eval/ANNOTATION_GUIDE.md)
+To report those metrics properly, the output tracker results should be compared against ground-truth annotations using an appropriate MOT evaluation protocol.
 
 ---
 
-## ⚠️ Current Limitations
+## 🔬 Research Direction
 
-This project is an academic/research prototype and has several known limitations:
+The project is designed as an integrated perception-to-analysis pipeline rather than only a vehicle detector.
 
-* Behavior prediction uses transparent heuristics rather than a trained model.
-* Behavior scores are not calibrated probabilities.
-* Risk assessment is rule-based.
-* Current evaluation does not establish benchmark tracking accuracy.
-* Lane analysis depends on the configured lane regions.
-* The system has not been validated for real-world autonomous vehicle control.
+The main research direction combines:
 
-These limitations are intentionally documented so that the current capabilities of the system are not overstated.
+```text
+Detection
+    ↓
+Multi-Object Tracking
+    ↓
+Occlusion Analysis
+    ↓
+Lane Consistency
+    ↓
+Behavior Analysis
+    ↓
+Risk-Aware Planning
+```
+
+This allows the project to move beyond simply drawing bounding boxes and instead generate structured information about traffic behavior.
 
 ---
 
-## 🔮 Future Work
+## 🚧 Current Limitations
 
-Potential extensions include:
+The current implementation has several limitations:
 
-* Real-time traffic monitoring
-* Learning-based vehicle behavior prediction
-* Automated lane detection
-* HOTA/MOTA/IDF1 benchmark evaluation
-* Improved occlusion recovery
+* Behavior prediction uses rule-based heuristics.
+* Risk assessment uses transparent rules rather than a trained risk model.
+* Ground-truth-based tracking metrics have not yet been established.
+* Occlusion analysis currently focuses on tracker state transitions.
+* Real-world vehicle control is outside the scope of this prototype.
+* Performance depends on video quality, camera viewpoint, detection quality, and traffic density.
+
+These limitations are intentionally documented to avoid overstating experimental results.
+
+---
+
+## 🚀 Future Work
+
+Potential improvements include:
+
+* Real-time traffic monitoring using live camera streams
 * Multi-camera vehicle tracking
+* Learning-based behavior prediction
+* Automated lane detection
+* Ground-truth-based MOT evaluation
+* HOTA / MOTA / IDF1 benchmarking
+* Improved occlusion re-identification
 * Integration with roadside sensors
-* More robust trajectory and risk modeling
-* Deployment for large-scale traffic monitoring
-
----
-
-## 📚 Research & Documentation
-
-The project is designed as an experimental platform for exploring:
-
-* Multi-object tracking
-* Vehicle perception
-* Occlusion handling
-* Traffic behavior analysis
-* Lane consistency
-* Risk-aware traffic intelligence
-
-The system currently prioritizes **explainability and integrated visualization** over claiming production-level autonomous driving performance.
+* Advanced trajectory prediction
+* Real-time traffic risk visualization
 
 ---
 
 ## 👨‍💻 Author
 
-**Sidharth Mettu**
+**Siddharth Mettu**
 
-BVRIT — CSE (AI & ML)
-
-GitHub: [@MettuSidharth](https://github.com/MettuSidharth)
+CSE – Artificial Intelligence & Machine Learning
+B. V. Raju Institute of Technology
 
 ---
 
 ## ⚠️ Disclaimer
 
-This project is an academic/research prototype.
+This project is a **research / academic prototype** intended for traffic analysis, experimentation, and visualization.
 
-The behavior, risk, and planning modules are intended for experimentation, visualization, and decision-support analysis. They should **not** be used to control real vehicles or make safety-critical driving decisions.
+The behavior prediction and planning modules are rule-based demonstrations and should **not be used for real-world vehicle control or safety-critical decisions**.
