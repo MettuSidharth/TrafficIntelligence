@@ -1,151 +1,405 @@
-🚗 Multi-Object Tracking and Navigation in Dense Traffic
-📌 Overview
+# 🚗 TrafficIntelligence
 
-This project is a computer-vision prototype for multi-object vehicle tracking and traffic behavior analysis in highway and dense-traffic scenarios. It combines vehicle detection, tracking, occlusion state logging, lane-region consistency checks, and rule-based safety advisories in one pipeline.
+### Multi-Object Tracking and Traffic Behavior Analysis in Dense Traffic
 
-The framework uses YOLOv8 for vehicle detection and an OC-SORT-compatible BoxMOT tracker. The lane, behavior, and planning modules are transparent heuristics: they support exploration and visualization, but are not trained prediction models.
+A computer-vision system for **vehicle detection, multi-object tracking, occlusion analysis, lane consistency monitoring, and risk-aware traffic behavior analysis** in highway and dense-traffic scenarios.
 
-The system produces annotated tracking videos and structured CSV logs, enabling both visual interpretation and quantitative traffic analysis.
+Built with **YOLOv8, OC-SORT, OpenCV, Python, and Flask**, the system processes traffic video, maintains vehicle identities, records tracking events, analyzes vehicle behavior using transparent heuristics, and presents the results through an interactive analytics dashboard.
 
-🧠 System Pipeline
+> **Project Status:** Research/academic prototype
+> **Behavior prediction and planning:** Explainable rule-based heuristics, not trained prediction models.
 
-The proposed system follows a three-stage pipeline:
+---
 
-1️⃣ Perception
+## 🎥 Demo
 
-The perception stage detects and tracks vehicles in traffic videos.
+> **Live Demo:** Coming soon
+> **Demo Video:** Coming soon
 
-Key components:
+A demonstration video and live dashboard will be added here once the deployment is finalized.
 
-YOLOv8 for real-time vehicle detection
+---
 
-OC-SORT tracker for maintaining vehicle identities
+## 📸 Dashboard Preview
 
-Occlusion-aware tracking module for recovering temporarily hidden vehicles
+<!-- Add screenshots here after capturing them -->
 
-Lane-region consistency logging for diagnosing implausible jumps
+| Tracking Dashboard       | Tracked Output               |
+| ------------------------ | ---------------------------- |
+| Add dashboard screenshot | Add tracked-video screenshot |
 
-This stage produces trajectories and diagnostic event logs. Accuracy must be verified against annotated ground truth.
+| Occlusion Analysis | Safety & Behavior Analysis |
+| ------------------ | -------------------------- |
+| Add screenshot     | Add screenshot             |
 
-2️⃣ Behavior Prediction
+---
 
-The prediction module analyzes vehicle motion and lane information to estimate future behavior probabilities.
+## 🎯 What Does This Project Do?
 
-Possible predicted behaviors include:
+Traffic videos contain multiple vehicles that need to be detected and tracked consistently over time. Dense traffic creates additional challenges such as:
 
-Continue in the same lane
+* Vehicle occlusion
+* Identity switches
+* Temporary disappearance of vehicles
+* Implausible lane transitions
+* Complex vehicle interactions
 
-Lane change
+**TrafficIntelligence** combines several processing stages into one pipeline:
 
-Slow down
+```text
+Traffic Video
+      │
+      ▼
+┌───────────────┐
+│    YOLOv8     │
+│   Detection   │
+└───────┬───────┘
+        ▼
+┌───────────────┐
+│    OC-SORT    │
+│    Tracking   │
+└───────┬───────┘
+        │
+        ├──────────────┐
+        ▼              ▼
+┌───────────────┐  ┌───────────────┐
+│   Occlusion   │  │ Lane-Region   │
+│    Analysis   │  │  Consistency  │
+└───────┬───────┘  └───────┬───────┘
+        │                  │
+        └────────┬─────────┘
+                 ▼
+       ┌──────────────────┐
+       │ Behavior Analysis│
+       │   & Heuristics   │
+       └────────┬─────────┘
+                ▼
+       ┌──────────────────┐
+       │ Risk Assessment  │
+       │ & Safety Signals │
+       └────────┬─────────┘
+                ▼
+       ┌──────────────────┐
+       │ Flask Analytics  │
+       │    Dashboard     │
+       └──────────────────┘
+```
 
-The probabilities are explainable heuristic scores based on recent lane and speed changes; they are not calibrated probabilities.
+---
 
-3️⃣ Risk-Sensitive Planning
+## ✨ Key Features
 
-Predicted behaviors are converted into risk-aware safety advisories.
+### 🎯 Vehicle Detection
 
-Risk levels include:
+Uses **YOLOv8** to detect vehicles in traffic footage.
 
-Low Risk
+### 🚘 Multi-Object Tracking
 
-Medium Risk
+Uses an **OC-SORT-compatible tracker through BoxMOT** to maintain vehicle identities across frames.
 
-High Risk
+### 👁️ Occlusion-Aware Tracking
 
-Example advisories:
+Records vehicle occlusion states and tracks reappearance events to analyze whether temporarily hidden vehicles return under the same identity.
 
-Maintain speed
+### 🛣️ Lane Consistency Analysis
 
-Prepare to slow down
+Uses lane-region information to identify potentially implausible vehicle transitions and tracking behavior.
 
-Increase following distance
+### 🧠 Behavior Analysis
 
-This module is a decision-support demonstration and must not be used for real-world vehicle control.
+Analyzes recent vehicle motion and lane information to estimate heuristic behavior scores such as:
 
-⚙️ Technologies Used
+* Continue in lane
+* Lane change
+* Slow down
 
-Python
+These are **explainable heuristic scores and are not calibrated probabilities**.
 
-YOLOv8 (Object Detection)
+### ⚠️ Risk-Sensitive Safety Advisories
 
-OC-SORT (Multi-Object Tracking)
+Converts behavior signals into rule-based risk levels:
 
-OpenCV
+* Low Risk
+* Medium Risk
+* High Risk
 
-NumPy
+Example advisories include:
 
-Pandas
+* Maintain speed
+* Prepare to slow down
+* Increase following distance
 
-Flask
+These outputs are intended for **analysis and decision-support visualization**, not real-world vehicle control.
 
-## Run locally
+### 📊 Analytics Dashboard
 
-Create a Python 3.9–3.12 environment, then install the project dependencies:
+The Flask dashboard provides views for:
+
+* Overview
+* Tracked video
+* Occlusion analysis
+* Safety signals
+* Lane checks
+* Behavior predictions
+* Event logs
+
+---
+
+## 🧠 System Pipeline
+
+### 1. Perception
+
+The perception stage processes traffic video using:
+
+* YOLOv8 vehicle detection
+* OC-SORT multi-object tracking
+* Occlusion-aware tracking
+* Lane-region consistency logging
+
+The output includes vehicle trajectories, identities, and diagnostic events.
+
+### 2. Behavior Analysis
+
+The system analyzes vehicle motion and lane information to estimate heuristic behavior scores.
+
+Possible behaviors include:
+
+* Keep lane
+* Lane change
+* Slow down
+
+These scores are transparent rule-based signals rather than outputs from a trained behavior-prediction model.
+
+### 3. Risk-Sensitive Planning
+
+Behavior signals are converted into rule-based safety advisories.
+
+Example:
+
+```text
+Vehicle behavior
+       ↓
+Risk assessment
+       ↓
+Low / Medium / High Risk
+       ↓
+Safety advisory
+```
+
+This module is a **decision-support demonstration** and should not be used for autonomous vehicle control.
+
+---
+
+## 🛠️ Tech Stack
+
+| Technology | Purpose               |
+| ---------- | --------------------- |
+| Python     | Core implementation   |
+| YOLOv8     | Vehicle detection     |
+| OC-SORT    | Multi-object tracking |
+| BoxMOT     | Tracking framework    |
+| OpenCV     | Video processing      |
+| NumPy      | Numerical processing  |
+| Pandas     | Data analysis         |
+| Flask      | Analytics dashboard   |
+
+---
+
+## 📁 Project Structure
+
+```text
+TrafficIntelligence/
+│
+├── boxmot/
+│   └── runs/
+│       └── ...
+│
+├── eval/
+│   ├── evaluate_metrics.py
+│   └── ANNOTATION_GUIDE.md
+│
+├── external_videos/
+│   └── ...
+│
+├── logs/
+│   └── ...
+│
+├── templates/
+│   └── dashboard.html
+│
+├── static/
+│   └── ...
+│
+├── dashboard.py
+├── requirements.txt
+├── README.md
+├── .gitignore
+└── ...
+```
+
+Generated videos, CSV outputs, and run artifacts are excluded from version control where appropriate.
+
+---
+
+## 🚀 Run Locally
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/MettuSidharth/TrafficIntelligence.git
+cd TrafficIntelligence
+```
+
+### 2. Create a Python environment
+
+Python **3.9–3.12** is recommended for this project.
+
+```bash
+python -m venv venv
+```
+
+Activate it on Windows:
+
+```powershell
+venv\Scripts\activate
+```
+
+### 3. Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-Start the dashboard:
+### 4. Start the dashboard
 
 ```bash
 python dashboard.py
 ```
 
-Check the latest occlusion event log without making unsupported ID-switch claims:
+Open:
 
-```bash
-python eval/evaluate_metrics.py
+```text
+http://127.0.0.1:5000
 ```
 
-BoxMOT accepts sources such as `traffic.mp4`; see `boxmot --help` for the tracker command and options.
+---
 
-📊 Outputs
-🎥 Annotated Output Videos
+## 📊 Outputs
 
-The system produces videos showing:
+### 🎥 Annotated Tracking Videos
 
-Vehicle bounding boxes
+The tracking pipeline can produce annotated videos containing:
 
-Unique vehicle IDs
+* Vehicle bounding boxes
+* Vehicle IDs
+* Tracking information
+* Trajectory information
+* Occlusion-related visualization
 
-Trajectories
+### 📄 Structured Logs
 
-Occlusion recovery status
+The system produces structured logs for downstream analysis, including:
 
-📄 CSV Log Files
+* Prediction logs
+* Planning/risk logs
+* Lane validation logs
+* Occlusion event logs
 
-The system generates structured logs for analysis:
+These logs support visualization, auditing, and further evaluation.
 
-File	Description
+---
 
-tracking.csv	Frame-wise vehicle tracking data
+## 📈 Evaluation
 
-prediction.csv	Predicted vehicle behaviors
+The current evaluator focuses on **occlusion-event ordering**.
 
-planning.csv	Risk level and safety advisory
+An occlusion recovery is counted when an:
 
-These logs allow detailed traffic behavior analysis and system evaluation.
+```text
+occluded
+    ↓
+reappeared
+```
 
-📈 Evaluation
+event occurs for the same vehicle ID.
 
-The included evaluator validates event ordering only: it counts an occlusion recovery only when an `occluded` event is followed by a `reappeared` event for the same ID. It does not calculate real tracking accuracy or ID switches.
+The current evaluator **does not calculate true tracking accuracy or ID-switch accuracy**.
 
-To report HOTA, MOTA, IDF1, ID switches, precision, or recall, label a held-out video in MOTChallenge format and compare the saved tracker output with the labels. Follow [the annotation and evaluation guide](eval/ANNOTATION_GUIDE.md). Do not publish accuracy values until this ground-truth evaluation has been completed.
+Therefore, this project does not currently claim benchmark values for:
 
-🚀 Future Work
+* HOTA
+* MOTA
+* IDF1
+* ID switches
+* Precision
+* Recall
 
-Potential improvements include:
+To perform those evaluations, a held-out video should first be annotated in a compatible ground-truth format and the tracker output should then be compared against those annotations.
 
-Real-time traffic monitoring using live video streams
+See:
 
-Multi-camera traffic tracking systems
+[Annotation & Evaluation Guide](eval/ANNOTATION_GUIDE.md)
 
-Integration with roadside sensors
+---
 
-Learning-based behavior prediction models
+## ⚠️ Current Limitations
 
-Automated lane detection for improved motion analysis
+This project is an academic/research prototype and has several known limitations:
 
-These enhancements can further improve traffic intelligence and safety analysis.
+* Behavior prediction uses transparent heuristics rather than a trained model.
+* Behavior scores are not calibrated probabilities.
+* Risk assessment is rule-based.
+* Current evaluation does not establish benchmark tracking accuracy.
+* Lane analysis depends on the configured lane regions.
+* The system has not been validated for real-world autonomous vehicle control.
+
+These limitations are intentionally documented so that the current capabilities of the system are not overstated.
+
+---
+
+## 🔮 Future Work
+
+Potential extensions include:
+
+* Real-time traffic monitoring
+* Learning-based vehicle behavior prediction
+* Automated lane detection
+* HOTA/MOTA/IDF1 benchmark evaluation
+* Improved occlusion recovery
+* Multi-camera vehicle tracking
+* Integration with roadside sensors
+* More robust trajectory and risk modeling
+* Deployment for large-scale traffic monitoring
+
+---
+
+## 📚 Research & Documentation
+
+The project is designed as an experimental platform for exploring:
+
+* Multi-object tracking
+* Vehicle perception
+* Occlusion handling
+* Traffic behavior analysis
+* Lane consistency
+* Risk-aware traffic intelligence
+
+The system currently prioritizes **explainability and integrated visualization** over claiming production-level autonomous driving performance.
+
+---
+
+## 👨‍💻 Author
+
+**Sidharth Mettu**
+
+BVRIT — CSE (AI & ML)
+
+GitHub: [@MettuSidharth](https://github.com/MettuSidharth)
+
+---
+
+## ⚠️ Disclaimer
+
+This project is an academic/research prototype.
+
+The behavior, risk, and planning modules are intended for experimentation, visualization, and decision-support analysis. They should **not** be used to control real vehicles or make safety-critical driving decisions.
