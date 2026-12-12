@@ -265,6 +265,11 @@ python -m unittest discover -s tests -v
 
 ## 📊 Outputs
 
+For a local video, annotated exports use its source frame rate automatically.
+When processing every Nth frame with `--vid-stride N`, the export uses source
+FPS divided by N to preserve playback speed. Use `--fps` to override the final
+export rate. If the source rate cannot be read, the exporter falls back to 30 FPS.
+
 ### 🎥 Annotated Tracking Videos
 
 The tracking pipeline produces annotated videos containing:

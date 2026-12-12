@@ -1,7 +1,9 @@
 # Mikel Broström 🔥 BoxMOT 🧾 AGPL-3.0 license
 
 from functools import partial
+from math import isfinite
 from pathlib import Path
+from typing import Optional
 
 import cv2
 import numpy as np
@@ -52,6 +54,27 @@ from boxmot.addons.visual.telemetry_hud import (
     draw_vehicle_badges,
     draw_telemetry_panel,
 )
+
+
+def resolve_export_fps(source: str, override: Optional[float], stride: int) -> float:
+    """Keep the exported duration for constant-rate local source videos."""
+    if override is not None:
+        if not isfinite(override) or override <= 0:
+            raise ValueError("Export FPS must be finite and greater than zero.")
+        return override
+    if stride < 1:
+        raise ValueError("Video stride must be at least 1.")
+    if Path(source).is_file():
+        capture = cv2.VideoCapture(source)
+        try:
+            if capture.isOpened():
+                fps = capture.get(cv2.CAP_PROP_FPS)
+                if isfinite(fps) and fps > 0:
+                    return fps / stride
+        finally:
+            capture.release()
+    LOGGER.warning("Source FPS unavailable; using 30 FPS for export. Set --fps to override.")
+    return 30.0
 
 
 class VideoWriter:
@@ -463,7 +486,8 @@ def main(args):
         args.save_dir.mkdir(parents=True, exist_ok=True)
         source_stem = Path(args.source).stem if args.source else "tracked"
         save_video_path = args.save_dir / f"{source_stem}_tracked.mp4"
-        video_writer = VideoWriter(save_video_path, fps=args.fps)
+        export_fps = resolve_export_fps(args.source, args.fps, args.vid_stride)
+        video_writer = VideoWriter(save_video_path, fps=export_fps)
 
     
     # Initialize YOLO model (use placeholder if non-ultralytics model)
