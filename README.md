@@ -251,6 +251,18 @@ http://127.0.0.1:5000
 
 ---
 
+The dashboard reads saved runs under `boxmot/runs/`. Run-specific CSVs
+and `occlusion_log.json` belong in the same run directory. Older shared logs
+under `logs/` are not associated automatically: regenerate the run, or copy a
+legacy log only if you can verify which run produced it.
+
+To run the dashboard regression tests without installing model dependencies:
+
+```bash
+python -m pip install "Flask>=3,<4"
+python -m unittest discover -s tests -v
+```
+
 ## 📊 Outputs
 
 ### 🎥 Annotated Tracking Videos
@@ -285,6 +297,7 @@ These logs provide an auditable record of the analysis pipeline.
 ## 📈 Evaluation
 
 The current evaluator validates **event ordering** for occlusion recovery.
+Pass the selected run's log explicitly: `python eval/evaluate_metrics.py --log boxmot/runs/<run>/occlusion_log.json`.
 
 A recovery is counted only when an `occluded` event is followed by a `reappeared` event for the same tracking ID.
 

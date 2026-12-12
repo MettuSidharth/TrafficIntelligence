@@ -56,6 +56,10 @@
     </header>
 
     <main class="dashboard-container">
+      {% if not all_runs %}<p class="empty-state">No saved analytics runs found.</p>{% endif %}
+      {% if log_notices %}<aside class="quality-alert" aria-label="Log availability">
+        <ul>{% for notice in log_notices %}<li>{{ notice }}</li>{% endfor %}</ul>
+      </aside>{% endif %}
       <section class="hero">
         <div>
           <p class="eyebrow">ANALYTICS OVERVIEW</p>
@@ -124,7 +128,7 @@
               <h2>What these numbers mean</h2>
               <p>Occlusion metrics come from tracker state transitions. Behavior and risk values are explainable
                 rule-based signals, not calibrated model accuracy.</p>
-              <a href="{{ occlusion_file }}" download>Download audit log <span>→</span></a>
+              {% if occlusion_file %}<a href="{{ occlusion_file }}" download>Download audit log <span>→</span></a>{% endif %}
             </article>
           </div>
         </section>
@@ -159,7 +163,7 @@
               <div>
                 <p class="eyebrow">TRACK LIFECYCLE</p>
                 <h2>Occlusion review</h2>
-              </div><a class="download-link" href="{{ occlusion_file }}" download>Download JSON</a>
+              </div>{% if occlusion_file %}<a class="download-link" href="{{ occlusion_file }}" download>Download JSON</a>{% endif %}
             </div>
             <p class="hero-copy">Review state changes here, then compare the raw and annotated streams in the tracked
               video tab.</p>
@@ -188,7 +192,7 @@
               <div>
                 <p class="eyebrow">RULE-BASED OUTPUT</p>
                 <h2>Safety advisories</h2>
-              </div><a class="download-link" href="{{ planning_file }}" download>Download CSV</a>
+              </div>{% if planning_file %}<a class="download-link" href="{{ planning_file }}" download>Download CSV</a>{% endif %}
             </div>
             <div class="table-wrap">
               <table>
@@ -215,7 +219,7 @@
               <div>
                 <p class="eyebrow">CONSISTENCY CHECK</p>
                 <h2>Lane observations</h2>
-              </div><a class="download-link" href="{{ lane_file }}" download>Download CSV</a>
+              </div>{% if lane_file %}<a class="download-link" href="{{ lane_file }}" download>Download CSV</a>{% endif %}
             </div>
             <div class="table-wrap">
               <table>
@@ -244,7 +248,7 @@
               <div>
                 <p class="eyebrow">HEURISTIC OUTPUT</p>
                 <h2>Behavior predictions</h2>
-              </div><a class="download-link" href="{{ prediction_file }}" download>Download CSV</a>
+              </div>{% if prediction_file %}<a class="download-link" href="{{ prediction_file }}" download>Download CSV</a>{% endif %}
             </div>
             <div class="table-wrap">
               <table>
@@ -273,7 +277,7 @@
               <div>
                 <p class="eyebrow">AUDIT TRAIL</p>
                 <h2>Occlusion events</h2>
-              </div><a class="download-link" href="{{ occlusion_file }}" download>Download JSON</a>
+              </div>{% if occlusion_file %}<a class="download-link" href="{{ occlusion_file }}" download>Download JSON</a>{% endif %}
             </div>
             <div class="table-wrap">
               <table>

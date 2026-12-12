@@ -6,8 +6,6 @@ from pathlib import Path
 import cv2
 import numpy as np
 import torch
-import json
-import os
 
 from boxmot import TRACKERS
 from boxmot.detectors import (default_imgsz, get_yolo_inferer,
@@ -24,7 +22,7 @@ checker.check_packages(("ultralytics", ))  # install
 from ultralytics import YOLO
 from boxmot.addons.occlusion.occlusion_state import OcclusionState
 
-from boxmot.addons.occlusion.occlusion_logger import OcclusionLogger
+from boxmot.addons.occlusion.occlusion_logger import write_occlusion_log
 
 from boxmot.addons.occlusion.occlusion_state import OcclusionState
 from boxmot.addons.occlusion.occlusion_visuals import (
@@ -54,31 +52,6 @@ from boxmot.addons.visual.telemetry_hud import (
     draw_vehicle_badges,
     draw_telemetry_panel,
 )
-
-
-def flush_occlusion_logs(predictor):
-    """Save buffered occlusion events to JSON once at the end of tracking."""
-    if hasattr(predictor, "occlusion_events") and predictor.occlusion_events:
-        BASE_DIR = os.path.dirname(
-            os.path.dirname(
-                os.path.dirname(
-                    os.path.dirname(os.path.abspath(__file__))
-                )
-            )
-        )
-        LOG_PATH = os.path.join(BASE_DIR, "logs", "occlusion_log.json")
-        os.makedirs(os.path.dirname(LOG_PATH), exist_ok=True)
-        with open(LOG_PATH, "w") as f:
-            json.dump(predictor.occlusion_events, f, indent=2)
-        LOGGER.opt(colors=True).info(
-            f"<bold><green>Successfully saved {len(predictor.occlusion_events)} occlusion events to:</green></bold> <cyan>{LOG_PATH}</cyan>"
-        )
-        predictor.occlusion_events = []
-
-
-def on_predict_end(predictor):
-    """Callback triggered at the end of prediction to flush buffered logs."""
-    flush_occlusion_logs(predictor)
 
 
 class VideoWriter:
@@ -578,6 +551,12 @@ def main(args):
         # Release video writer
         if video_writer is not None:
             video_writer.release()
+        # Keep occlusion events beside this run's prediction and planning logs.
+        predictor = yolo.predictor
+        if (args.enable_occlusion_addon and predictor is not None
+                and hasattr(predictor, "occlusion_events")):
+            path = write_occlusion_log(Path(predictor.save_dir), predictor.occlusion_events)
+            LOGGER.info(f"Saved {len(predictor.occlusion_events)} occlusion events to {path}")
         # Always print timing summary when done
         timing_stats.print_summary()
         # Clean up windows

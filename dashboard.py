@@ -6,19 +6,16 @@ Opens at:  http://127.0.0.1:5000
 
 import csv
 import json
-import os
 from pathlib import Path
 
-from flask import Flask, abort, render_template, request, send_from_directory
+from flask import Flask, abort, render_template, request, send_from_directory, url_for
 
 from eval.evaluate_metrics import evaluate_occlusion_events
 
 # ── Paths (relative to this script) ──────────────────────────────────
 BASE_DIR = Path(__file__).resolve().parent
 RUNS_DIR = BASE_DIR / "boxmot" / "runs"
-PREDICT_DIR = RUNS_DIR / "predict"
 EXP_DIR = RUNS_DIR / "exp"
-LOGS_DIR = BASE_DIR / "logs"
 INPUT_VIDEO = BASE_DIR / "traffic.mp4"
 EXTERNAL_VIDEOS_DIR = BASE_DIR / "external_videos"
 
@@ -26,42 +23,64 @@ app = Flask(__name__, static_folder='static')
 
 
 # ── helpers ───────────────────────────────────────────────────────────
-def load_csv(filepath):
-    """Return a list-of-dicts from a CSV file, or [] if missing."""
-    p = Path(filepath)
-    if not p.is_file():
-        return []
-    with open(p, newline="", encoding="utf-8") as f:
-        return list(csv.DictReader(f))
+def read_log(path, reader):
+    """Return rows and a user-facing state without hiding corrupt data."""
+    try:
+        with path.open(newline="", encoding="utf-8-sig") as handle:
+            rows = reader(handle)
+    except FileNotFoundError:
+        return [], "missing"
+    except (OSError, ValueError, csv.Error):
+        app.logger.warning("Unable to read %s", path, exc_info=True)
+        return [], "unreadable"
+    return rows, "ready" if rows else "empty"
 
 
-def load_json(filepath):
-    """Return parsed JSON (list or dict), or [] if missing."""
-    p = Path(filepath)
-    if not p.is_file():
+def csv_rows(handle):
+    reader = csv.DictReader(handle, strict=True)
+    fields = reader.fieldnames
+    if fields is None:
         return []
-    with open(p, encoding="utf-8") as f:
-        return json.load(f)
+    if any(not field.strip() for field in fields) or len(set(fields)) != len(fields):
+        raise ValueError("Invalid CSV header")
+    rows = list(reader)
+    if any(None in row or None in row.values() for row in rows):
+        raise ValueError("CSV row does not match its header")
+    return rows
+
+
+def occlusion_rows(handle):
+    rows = json.load(handle)
+    if not isinstance(rows, list) or any(
+        not isinstance(row, dict)
+        or type(row.get("frame")) is not int
+        or type(row.get("track_id")) is not int
+        or not isinstance(row.get("status"), str)
+        for row in rows
+    ):
+        raise ValueError("Expected a list of occlusion event objects")
+    return rows
+
+
+def contained_file(root, path):
+    """Accept only regular files whose resolved location is inside root."""
+    try:
+        return path.resolve().is_relative_to(root.resolve()) and path.is_file()
+    except (OSError, RuntimeError):
+        return False
 
 
 def available_runs():
-    """Return all available run names containing prediction logs."""
-    runs = []
-    if RUNS_DIR.is_dir():
-        for p in RUNS_DIR.rglob("prediction_log.csv"):
-            if p.parent.is_dir() and p.parent != RUNS_DIR:
-                rel = p.parent.relative_to(RUNS_DIR).as_posix()
-                runs.append(rel)
-    return sorted(list(set(runs)))
-
-
-def latest_analytics_run():
-    """Return the most recently updated run that contains analytics logs."""
-    candidates = [
-        path.parent for path in RUNS_DIR.rglob("prediction_log.csv")
-        if path.parent.is_dir()
-    ] if RUNS_DIR.is_dir() else []
-    return max(candidates, key=lambda path: path.stat().st_mtime, default=PREDICT_DIR)
+    """Index analytics runs by their relative name; omit linked directories."""
+    root = RUNS_DIR.resolve()
+    if not root.is_dir():
+        return {}
+    runs = {}
+    for log in root.rglob("prediction_log.csv"):
+        folder = log.parent
+        if folder != root and folder == folder.resolve() and contained_file(folder, log):
+            runs[folder.relative_to(root).as_posix()] = folder
+    return runs
 
 
 def source_video_for_run(run_dir):
@@ -93,81 +112,73 @@ def source_video_for_run(run_dir):
 # ── routes ────────────────────────────────────────────────────────────
 @app.route("/")
 def index():
-    all_runs = available_runs()
-    selected_run = request.args.get("run")
-    if selected_run and (RUNS_DIR / selected_run).is_dir():
-        run_dir = RUNS_DIR / selected_run
-    else:
-        run_dir = latest_analytics_run()
+    runs = available_runs()
+    run_name = request.args.get("run")
+    if run_name is not None and run_name not in runs:
+        abort(404)
+    if run_name is None and runs:
+        run_name = max(runs, key=lambda name: (runs[name].stat().st_mtime, name))
+    run_dir = runs.get(run_name)
+    source = source_video_for_run(run_dir) if run_dir else None
 
-    run_path = run_dir.relative_to(RUNS_DIR).as_posix() if run_dir.is_relative_to(RUNS_DIR) else "predict"
-    source_video = source_video_for_run(run_dir)
-    lane_data = load_csv(run_dir / "lane_validation_log.csv")
-    prediction_data = load_csv(run_dir / "prediction_log.csv")
-    planning_data = load_csv(run_dir / "planning_log.csv")
+    logs = {}
+    notices = []
+    links = {}
+    for key, label, filename, reader in (
+        ("lane", "Lane log", "lane_validation_log.csv", csv_rows),
+        ("prediction", "Behavior log", "prediction_log.csv", csv_rows),
+        ("planning", "Planning log", "planning_log.csv", csv_rows),
+        ("occlusion", "Occlusion log", "occlusion_log.json", occlusion_rows),
+    ):
+        path = run_dir / filename if run_dir else None
+        rows, state = read_log(path, reader) if path and contained_file(run_dir, path) else ([], "missing")
+        logs[key] = rows
+        links[key] = (
+            url_for("runs_files", filename=f"{run_name}/{filename}")
+            if state in {"ready", "empty"} else None
+        )
+        if run_dir and state != "ready":
+            notices.append(f"{label}: {state}.")
 
-    # JSON log from logs/
-    occlusion_data = load_json(LOGS_DIR / "occlusion_log.json")
-    occlusion_audit = evaluate_occlusion_events(occlusion_data) if isinstance(occlusion_data, list) else None
+    video_exts = {".mp4", ".avi", ".mkv", ".webm"}
+    videos = (
+        [path for path in run_dir.rglob("*")
+         if path.suffix.lower() in video_exts and not path.name.startswith("temp_")
+         and contained_file(run_dir, path)]
+        if run_dir else []
+    )
+    selected_video = max(videos, key=lambda path: path.stat().st_mtime, default=None)
+    video_path = (
+        url_for("runs_files", filename=selected_video.relative_to(RUNS_DIR.resolve()).as_posix())
+        if selected_video else None
+    )
+    app.logger.debug("Selected analytics run: %s", run_name)
 
-    # ── Tracked-video detection ────────────────────────────────────────
-    VIDEO_EXTS = (".mp4", ".avi", ".mkv", ".webm")
-
-    def _find_videos(directory):
-        """Return all video files under *directory* (recursive)."""
-        if directory and directory.is_dir():
-            return [f for f in directory.rglob("*") if f.suffix.lower() in VIDEO_EXTS]
-        return []
-
-    # STRICT MATCHING: Only look inside the selected run directory.
-    # Do NOT fall back to EXP_DIR or other runs to prevent mixing datasets.
-    videos = _find_videos(run_dir)
-    
-    # Exclude temporary ffmpeg files if any exist
-    videos = [v for v in videos if not v.name.startswith("temp_")]
-
-    selected_video = max(videos, key=lambda f: f.stat().st_mtime) if videos else None
-    video_file = selected_video.name if selected_video else None
-
-    # Build video_path from the video's actual location relative to RUNS_DIR.
-    video_path = None
-    if selected_video:
-        if selected_video.is_relative_to(RUNS_DIR):
-            video_path = "/runs/" + selected_video.relative_to(RUNS_DIR).as_posix()
-        else:
-            video_path = "/video/" + selected_video.name
-
-    # ── Detailed debug logging ────────────────────────────────────────
-    print("[RUN VIDEO DEBUG]")
-    print(f"Selected run:          {run_path}")
-    print(f"Source video:          {source_video}")
-    print(f"Source video exists:   {source_video.is_file() if source_video else False}")
-    print(f"Tracked video:         {selected_video}")
-    print(f"Tracked video exists:  {selected_video.is_file() if selected_video else False}")
-    print(f"Source filename:       {source_video.name if source_video else 'None'}")
-    print(f"Tracked filename:      {video_file}")
-    print("END DEBUG")
-    
     return render_template(
         "dashboard.html",
-        lane_data=lane_data,
-        prediction_data=prediction_data,
-        planning_data=planning_data,
-        occlusion_data=occlusion_data,
-        video_file=video_file,
+        lane_data=logs["lane"],
+        prediction_data=logs["prediction"],
+        planning_data=logs["planning"],
+        occlusion_data=logs["occlusion"],
+        video_file=selected_video.name if selected_video else None,
         video_path=video_path,
-        run_name=run_path,
-        all_runs=all_runs,
-        lane_count=len(lane_data),
-        prediction_count=len(prediction_data),
-        planning_count=len(planning_data),
-        occlusion_count=len(occlusion_data),
-        occlusion_audit=occlusion_audit,
-        planning_file=f"/runs/{run_path}/planning_log.csv",
-        lane_file=f"/runs/{run_path}/lane_validation_log.csv",
-        prediction_file=f"/runs/{run_path}/prediction_log.csv",
-        occlusion_file="/occlusion-log",
-        input_video_path=f"/source-video/{source_video.name}" if source_video.is_file() else None,
+        run_name=run_name,
+        all_runs=sorted(runs),
+        log_notices=notices,
+        lane_count=len(logs["lane"]),
+        prediction_count=len(logs["prediction"]),
+        planning_count=len(logs["planning"]),
+        occlusion_count=len(logs["occlusion"]),
+        occlusion_audit=(
+            evaluate_occlusion_events(logs["occlusion"]) if links["occlusion"] else None
+        ),
+        planning_file=links["planning"],
+        lane_file=links["lane"],
+        prediction_file=links["prediction"],
+        occlusion_file=links["occlusion"],
+        input_video_path=(
+            url_for("source_video", filename=source.name) if source and source.is_file() else None
+        ),
     )
 
 
@@ -177,15 +188,12 @@ def video(filename):
 
 @app.route('/runs/<path:filename>')
 def runs_files(filename):
+    if not contained_file(RUNS_DIR, RUNS_DIR / filename):
+        abort(404)
     # Serve run files with explicit MIME type for video files to ensure proper playback
     if filename.lower().endswith('.mp4'):
         return send_from_directory(str(RUNS_DIR), filename, mimetype='video/mp4')
     return send_from_directory(str(RUNS_DIR), filename)
-
-
-@app.route('/occlusion-log')
-def occlusion_log():
-    return send_from_directory(str(LOGS_DIR), 'occlusion_log.json', as_attachment=True)
 
 
 @app.route('/source-video/<filename>')
@@ -197,7 +205,4 @@ def source_video(filename):
     abort(404)
 
 if __name__ == "__main__":
-    print(f"\n[*] Predict logs : {PREDICT_DIR}")
-    print(f"[*] Occlusion log: {LOGS_DIR / 'occlusion_log.json'}")
-    print(f"[*] Tracked video: {EXP_DIR}\n")
     app.run(host="127.0.0.1", port=5000, debug=False)
