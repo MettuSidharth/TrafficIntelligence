@@ -300,6 +300,8 @@ The synthetic evaluator validation does not compare real trackers. The separate,
 
 All three had many false negatives despite zero ID switches. See [protocol, limitations, detection diagnostics and raw metric summaries](docs/TRACKER_BENCHMARK.md).
 
+**Separate test-sequence comparison (partial data availability):** [Full multi-scene report and reproducible evaluation](docs/MULTISCENE_BENCHMARK.md). Across 270 available annotated frames (three original test sequences, 1,049 retained GT boxes), pooled ByteTrack HOTA/MOTA/IDF1 were **84.34% / 93.61% / 96.74%**, OC-SORT **80.72% / 85.32% / 92.12%**, and DeepSORT **78.09% / 84.75% / 91.57%**. OC-SORT led in two individual sequences. The five-scene/500-frame plan remains incomplete; high-density cloudy and rainy scenes were unavailable. No parameters were retuned, and this is not an official UA-DETRAC leaderboard.
+
 A recovery is counted only when an `occluded` event is followed by a `reappeared` event for the same tracking ID.
 
 The current evaluation **does not claim true tracking accuracy or ID-switch accuracy**.
@@ -349,7 +351,7 @@ The current implementation has several limitations:
 
 * Behavior prediction uses rule-based heuristics.
 * Risk assessment uses transparent rules rather than a trained risk model.
-* Ground-truth-based tracking metrics cover one 100-frame development slice only; independent multi-scene held-out evaluation remains pending.
+* Ground-truth metrics include one development slice plus 270 available annotated test frames across three disjoint sequence slices (two full, one shortened); the original five-scene/500-frame plan was interrupted by source-access limitations. Dense/rainy scenes and broader held-out validation remain pending.
 * Occlusion analysis currently focuses on tracker state transitions.
 * Real-world vehicle control is outside the scope of this prototype.
 * Performance depends on video quality, camera viewpoint, detection quality, and traffic density.
@@ -366,7 +368,7 @@ Potential improvements include:
 * Multi-camera vehicle tracking
 * Learning-based behavior prediction
 * Automated lane detection
-* Expand ground-truth MOT evaluation to independently selected held-out sequences
+* Finish the interrupted five-scene test and extend to longer, dense/rainy/night held-out sequences
 * Compare HOTA / MOTA / IDF1 across density, occlusion and camera strata
 * Improved occlusion re-identification
 * Integration with roadside sensors

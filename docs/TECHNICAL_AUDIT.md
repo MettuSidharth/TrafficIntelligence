@@ -1,6 +1,6 @@
 # TrafficIntelligence — technical audit (25 December 2026)
 
-**Status:** academic computer-vision and traffic-analysis prototype. This document records the initial audit; a subsequent [real 100-frame UA-DETRAC development experiment](TRACKER_BENCHMARK.md) is now available. A multi-scene held-out benchmark remains pending. Audit baseline: `3ba3a5c75487cea5ec1bde06bd7c06f8905078b3`. The work below distinguishes code inspection, old local records, new synthetic regression tests, and future real experiments. The risk signals are not validated safety advice or vehicle control.
+**Status:** academic computer-vision and traffic-analysis prototype. This document records the initial audit; a subsequent [real 100-frame UA-DETRAC development experiment](TRACKER_BENCHMARK.md) is now available. A subsequent [partial sequence-disjoint test comparison](MULTISCENE_BENCHMARK.md) covers 270 available frames across three original test sequences; the planned 500-frame comparison remains incomplete. Audit baseline: `3ba3a5c75487cea5ec1bde06bd7c06f8905078b3`. The work below distinguishes code inspection, old local records, new synthetic regression tests, and future real experiments. The risk signals are not validated safety advice or vehicle control.
 
 ## Problem and motivation
 
@@ -65,9 +65,9 @@ The three videos had no matching identity-labelled truth files in the inspected 
 | Priority | Finding | Remedy / status |
 |---|---|---|
 | P0 | Mixed run evidence, no reliable flush, crash on missing source | Implemented run isolation, atomic completion marker, missing-source guard and allowlisted runs; regression tested. Full real engine smoke passed on the 100-frame development slice; 17 occlusion records, no duplicate-state rows or invalid reappearances. |
-| P0 | No ground-truth metrics | Implemented TrackEval adapter with strict IDs, frames, boxes, input hashes and explicit data provenance; synthetic fixture verified. Real 100-frame development comparison complete; independent held-out coverage pending. |
+| P0 | No ground-truth metrics | Implemented TrackEval adapter with strict IDs, frames, boxes, input hashes and explicit data provenance; synthetic fixture verified. Real 100-frame development comparison and 270-frame partial test-sequence comparison complete; broader held-out coverage pending. |
 | P1 | Huge HTML due to rendering every log row | Bounded table preview to 250 rows while keeping full totals and downloads. Measured in controlled synthetic request experiment. |
-| P1 | DeepSORT vs OC-SORT vs ByteTrack not comparable as originally wired | Use common detector cache and independent tracker adapters on the same sequences. Implemented and executed detector-fixed independent tracker replays, including DeepSORT MobileNetV2. Multi-scene evaluation pending. |
+| P1 | DeepSORT vs OC-SORT vs ByteTrack not comparable as originally wired | Use common detector cache and independent tracker adapters on the same sequences. Implemented and executed detector-fixed independent tracker replays, including DeepSORT MobileNetV2. Partial multi-scene evaluation completed; high-density/cloudy and rainy scenes unavailable. |
 | P1 | Image-space lane bands and speed heuristics | Add scene-specific lane ROI/polygon geometry, bottom-center anchor, timestamp-normalized motion and unknown-state handling. Evaluate with labelled transitions before claiming real-world behavior. Pending. |
 | P2 | Deployment and source organization | Separate upstream code and custom modules; pin runtime; add source/dataset checksums, fresh-install CI and real demo. Initial lightweight CI supplied. |
 | P2 | Need personal contribution verification | Reproduce one run yourself, explain association and limitations, and make an independently reasoned modification. |
