@@ -1,6 +1,6 @@
 # TrafficIntelligence — technical audit (25 December 2026)
 
-**Status:** academic computer-vision and traffic-analysis prototype; **real benchmark pending**. Audit baseline: `3ba3a5c75487cea5ec1bde06bd7c06f8905078b3`. The work below distinguishes code inspection, old local records, new synthetic regression tests, and future real experiments. The risk signals are not validated safety advice or vehicle control.
+**Status:** academic computer-vision and traffic-analysis prototype. This document records the initial audit; a subsequent [real 100-frame UA-DETRAC development experiment](TRACKER_BENCHMARK.md) is now available. A multi-scene held-out benchmark remains pending. Audit baseline: `3ba3a5c75487cea5ec1bde06bd7c06f8905078b3`. The work below distinguishes code inspection, old local records, new synthetic regression tests, and future real experiments. The risk signals are not validated safety advice or vehicle control.
 
 ## Problem and motivation
 
@@ -29,7 +29,7 @@ flowchart TD
   E --> J["Reproducible evaluation JSON"]
 ```
 
-The benchmark path is intentionally separate from the dashboard and is not yet connected to a real labelled vehicle dataset.
+The benchmark path is intentionally separate from the dashboard. The first real development comparison is documented in [TRACKER_BENCHMARK.md](TRACKER_BENCHMARK.md).
 
 ### Technologies and contributions
 
@@ -58,16 +58,16 @@ Ran the original event-consistency tool on the two legacy local JSON files:
 
 These are **old, internally suspect tracker-state logs**, not ground truth; never quote 0% or 97.5% as tracking accuracy. The original app selected a run for CSV/video but read one shared occlusion JSON for every run. The flush function was defined, but not called at the observed end-of-run lifecycle. A previously completed empty log could also leave stale data. The new code writes a per-run status and atomically finalizes events; the dashboard excludes missing, running, interrupted, failed, disabled and mismatched results rather than interpreting them as zeros.
 
-The three videos had no matching identity-labelled truth files in the inspected project tree. The repository includes tiny **pedestrian** MOT17 fixture data in upstream BoxMOT, which is not a vehicle evaluation set. The local Python 3.11.9 environment reported BoxMOT 16.0.9, Ultralytics 8.4.144, torch 2.14.0, Flask 3.1.3. Windows blocked the existing torch DLL under Application Control (WinError 4551). Live inference on that machine was **not run** in this audit; no security change was attempted. The cloud test environment does not have a working detector/tracker or weights installed.
+The three videos had no matching identity-labelled truth files in the inspected project tree. The repository includes tiny **pedestrian** MOT17 fixture data in upstream BoxMOT, which is not a vehicle evaluation set. The local Python 3.11.9 environment reported BoxMOT 16.0.9, Ultralytics 8.4.144, torch 2.14.0, Flask 3.1.3. Windows blocked the existing torch DLL under Application Control (WinError 4551). Live inference on that machine was **not run** in this audit; no security change was attempted. At the initial audit the cloud detector was unavailable; the subsequent isolated cloud CPU environment ran the real benchmark and full engine smoke successfully.
 
 ## Highest-value engineering improvements
 
 | Priority | Finding | Remedy / status |
 |---|---|---|
-| P0 | Mixed run evidence, no reliable flush, crash on missing source | Implemented run isolation, atomic completion marker, missing-source guard and allowlisted runs; regression tested. Engine callback syntax validated; full live tracking still pending. |
-| P0 | No ground-truth metrics | Implemented TrackEval adapter with strict IDs, frames, boxes, input hashes and explicit data provenance; synthetic fixture verified. Real vehicle experiment pending. |
+| P0 | Mixed run evidence, no reliable flush, crash on missing source | Implemented run isolation, atomic completion marker, missing-source guard and allowlisted runs; regression tested. Full real engine smoke passed on the 100-frame development slice; 17 occlusion records, no duplicate-state rows or invalid reappearances. |
+| P0 | No ground-truth metrics | Implemented TrackEval adapter with strict IDs, frames, boxes, input hashes and explicit data provenance; synthetic fixture verified. Real 100-frame development comparison complete; independent held-out coverage pending. |
 | P1 | Huge HTML due to rendering every log row | Bounded table preview to 250 rows while keeping full totals and downloads. Measured in controlled synthetic request experiment. |
-| P1 | DeepSORT vs OC-SORT vs ByteTrack not comparable as originally wired | Use common detector cache and independent tracker adapters on the same sequences. DeepSORT requires appearance model; do not silently substitute StrongSORT. Pending. |
+| P1 | DeepSORT vs OC-SORT vs ByteTrack not comparable as originally wired | Use common detector cache and independent tracker adapters on the same sequences. Implemented and executed detector-fixed independent tracker replays, including DeepSORT MobileNetV2. Multi-scene evaluation pending. |
 | P1 | Image-space lane bands and speed heuristics | Add scene-specific lane ROI/polygon geometry, bottom-center anchor, timestamp-normalized motion and unknown-state handling. Evaluate with labelled transitions before claiming real-world behavior. Pending. |
 | P2 | Deployment and source organization | Separate upstream code and custom modules; pin runtime; add source/dataset checksums, fresh-install CI and real demo. Initial lightweight CI supplied. |
 | P2 | Need personal contribution verification | Reproduce one run yourself, explain association and limitations, and make an independently reasoned modification. |
@@ -81,9 +81,9 @@ The three videos had no matching identity-labelled truth files in the inspected 
 5. Run the same TrackEval version on all outputs and compare HOTA (detection + association), MOTA (misses, false positives, ID switches), IDF1, ID switches, FP, FN, DetA and AssA. Report per-sequence and aggregate with explicit aggregation. For speed, time decoding, detector, association (+ ReID), visualization/IO and end-to-end separately; warm up, synchronize GPU, repeat and report median FPS and p95 latency with hardware.
 6. Retain raw manifests, config, GT/prediction SHA-256 and command; inspect representative failure frames. Never tune on final held-out GT. No trained behavior or safety claims without separate labels/calibration.
 
-## New reproducible results (not vehicle tracker performance)
+## Reproducible regression tests and measured results
 
-Executed on Python 3.12 and TrackEval 1.3.0 in a fresh cloud audit environment. **16 regression tests passed**, covering dashboard routes and preview cap, run isolation/empty/partial/corrupt artifacts, state transitions and metric fixtures.
+Executed on Python 3.12 and TrackEval 1.3.0 in a fresh cloud audit environment. **23 regression tests passed**, covering dashboard routes and preview cap, run isolation/empty/partial/corrupt artifacts, state transitions and metric fixtures.
 
 | Explicitly synthetic 2-frame / 2-ID input | HOTA | DetA | IDF1 | MOTA | ID switches |
 |---|---:|---:|---:|---:|---:|
@@ -96,9 +96,11 @@ On a synthetic 1,000-row prediction log, seven warmed Flask test-client requests
 
 | Real tracker | HOTA | MOTA | IDF1 | ID switches | FPS |
 |---|---|---|---|---|---|
-| OC-SORT | Pending | Pending | Pending | Pending | Pending |
-| DeepSORT | Pending | Pending | Pending | Pending | Pending |
-| ByteTrack | Pending | Pending | Pending | Pending | Pending |
+| OC-SORT | 46.64% | 38.91% | 56.02% | 0 | 284.75 tracker-only |
+| DeepSORT | 49.30% | 43.75% | 60.87% | 0 | 3.57 tracker-only |
+| ByteTrack | 60.81% | 58.87% | 74.18% | 0 | 266.83 tracker-only |
+
+These subsequent results are for one 100-frame training-sequence development slice, not an official held-out benchmark; see the full method and limitations in [TRACKER_BENCHMARK.md](TRACKER_BENCHMARK.md).
 
 ### Run the lightweight audit
 
@@ -113,7 +115,7 @@ python -m eval.dashboard_preview --output eval/fixtures/dashboard_preview_result
 python dashboard.py
 ```
 
-The last command starts the real dashboard with an empty state when no run exists; the image/CSV/video playback requires locally produced artifacts. The full detector uses `requirements.txt` in a separate compatible environment (do not conflate the audit OpenCV dependency with the tracker requirements). Runtime testing remains pending. A source checkout with full history is needed for the render comparison baseline. Exact observed package versions are recorded in `requirements-audit.lock.txt`; use that file for the same Linux Python 3.12 wheel-compatible environment.
+The last command starts the real dashboard with an empty state when no run exists; the image/CSV/video playback requires locally produced artifacts. The full detector uses `requirements.txt` in a separate compatible environment (do not conflate the audit OpenCV dependency with the tracker requirements). The subsequent runtime smoke ran the actual YOLO/OC-SORT pipeline on the cloud CPU, produced a readable 100-frame output and a dashboard HTTP 200. A source checkout with full history is needed for the render comparison baseline. Exact observed package versions are recorded in `requirements-audit.lock.txt`; use that file for the same Linux Python 3.12 wheel-compatible environment.
 
 ## Interview questions — explain with the actual code
 

@@ -9,7 +9,7 @@ Built with **YOLOv8, OC-SORT, OpenCV, Python, and Flask**, the system processes 
 > **Project Status:** Research / academic prototype
 > **Behavior prediction and planning:** Explainable rule-based heuristics, not trained prediction models.
 
-**Technical audit (25 Dec 2026):** [Actual implementation, architecture, reproducible results, gaps and interview questions](docs/TECHNICAL_AUDIT.md). The real OC-SORT/DeepSORT/ByteTrack comparison is pending annotated vehicle data and live inference. The new lightweight regression suite and TrackEval metric smoke test are reproducible without model weights.
+**Technical audit (25 Dec 2026):** [Actual implementation, architecture, reproducible results, gaps and interview questions](docs/TECHNICAL_AUDIT.md). The [detector-fixed UA-DETRAC development comparison](docs/TRACKER_BENCHMARK.md) now reports actual measured HOTA, MOTA, IDF1, ID switches and CPU speed for three implementations. It covers **100 annotated frames** from one training sequence; it is not the official test leaderboard or a production claim. The lightweight regression suite and TrackEval metric smoke test are reproducible without model weights.
 
 ---
 
@@ -290,7 +290,15 @@ The event evaluator validates **event ordering** for occlusion recovery. New run
 
 For the independent MOT evaluator, use `requirements-audit.txt` and `python -m unittest discover -s tests -v`. See [synthetic metric fixture and experimental protocol](docs/TECHNICAL_AUDIT.md#new-reproducible-results-not-vehicle-tracker-performance).
 
-The synthetic evaluator validation does not compare real trackers.
+The synthetic evaluator validation does not compare real trackers. The separate, real [development comparison](docs/TRACKER_BENCHMARK.md) uses the same cached YOLO detections for each tracker.
+
+| Tracker (one 100-frame development slice) | HOTA | MOTA | IDF1 | ID switches |
+|---|---:|---:|---:|---:|
+| OC-SORT | 46.64% | 38.91% | 56.02% | 0 |
+| ByteTrack | 60.81% | 58.87% | 74.18% | 0 |
+| DeepSORT (MobileNetV2) | 49.30% | 43.75% | 60.87% | 0 |
+
+All three had many false negatives despite zero ID switches. See [protocol, limitations, detection diagnostics and raw metric summaries](docs/TRACKER_BENCHMARK.md).
 
 A recovery is counted only when an `occluded` event is followed by a `reappeared` event for the same tracking ID.
 
@@ -341,7 +349,7 @@ The current implementation has several limitations:
 
 * Behavior prediction uses rule-based heuristics.
 * Risk assessment uses transparent rules rather than a trained risk model.
-* Ground-truth-based tracking metrics have not yet been established.
+* Ground-truth-based tracking metrics cover one 100-frame development slice only; independent multi-scene held-out evaluation remains pending.
 * Occlusion analysis currently focuses on tracker state transitions.
 * Real-world vehicle control is outside the scope of this prototype.
 * Performance depends on video quality, camera viewpoint, detection quality, and traffic density.
@@ -358,8 +366,8 @@ Potential improvements include:
 * Multi-camera vehicle tracking
 * Learning-based behavior prediction
 * Automated lane detection
-* Ground-truth-based MOT evaluation
-* HOTA / MOTA / IDF1 benchmarking
+* Expand ground-truth MOT evaluation to independently selected held-out sequences
+* Compare HOTA / MOTA / IDF1 across density, occlusion and camera strata
 * Improved occlusion re-identification
 * Integration with roadside sensors
 * Advanced trajectory prediction
