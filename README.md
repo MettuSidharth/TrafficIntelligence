@@ -9,6 +9,8 @@ Built with **YOLOv8, OC-SORT, OpenCV, Python, and Flask**, the system processes 
 > **Project Status:** Research / academic prototype
 > **Behavior prediction and planning:** Explainable rule-based heuristics, not trained prediction models.
 
+**Technical audit (25 Dec 2026):** [Actual implementation, architecture, reproducible results, gaps and interview questions](docs/TECHNICAL_AUDIT.md). The real OC-SORT/DeepSORT/ByteTrack comparison is pending annotated vehicle data and live inference. The new lightweight regression suite and TrackEval metric smoke test are reproducible without model weights.
+
 ---
 
 ## 📸 Project Showcase
@@ -284,7 +286,11 @@ These logs provide an auditable record of the analysis pipeline.
 
 ## 📈 Evaluation
 
-The current evaluator validates **event ordering** for occlusion recovery.
+The event evaluator validates **event ordering** for occlusion recovery. New runs write an isolated event log and completion status; legacy or incomplete runs explicitly show metrics as pending. The dashboard limits preview tables but preserves full totals and downloads.
+
+For the independent MOT evaluator, use `requirements-audit.txt` and `python -m unittest discover -s tests -v`. See [synthetic metric fixture and experimental protocol](docs/TECHNICAL_AUDIT.md#new-reproducible-results-not-vehicle-tracker-performance).
+
+The synthetic evaluator validation does not compare real trackers.
 
 A recovery is counted only when an `occluded` event is followed by a `reappeared` event for the same tracking ID.
 

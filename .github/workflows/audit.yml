@@ -1,0 +1,17 @@
+name: Traffic analytics regression tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-audit.txt
+      - run: python -B -m unittest discover -s tests -v
+      - run: python -B -m eval.mot_eval --gt eval/fixtures/gt.txt --frames 2 --source-kind synthetic --tracker perfect_fixture eval/fixtures/perfect.txt --tracker id_swap_fixture eval/fixtures/id_swap.txt --output /tmp/mot_fixture.json
