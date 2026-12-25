@@ -72,9 +72,9 @@
 
       <section class="metrics-grid" aria-label="Run summary">
         <article class="metric-card amber"><span>Occlusions</span><strong>{{ occlusion_audit.occlusion_events if
-            occlusion_audit else 0 }}</strong><small>verified transition starts</small></article>
+            occlusion_audit else "—" }}</strong><small>verified transition starts</small></article>
         <article class="metric-card green"><span>Recoveries</span><strong>{{ occlusion_audit.recovered_occlusions if
-            occlusion_audit else 0 }}</strong><small>returned after an occlusion</small></article>
+            occlusion_audit else "—" }}</strong><small>returned after an occlusion</small></article>
         <article class="metric-card blue"><span>Recovery rate</span><strong>{% if occlusion_audit and
             occlusion_audit.occlusion_recovery_rate is not none %}{{
             '%.0f'|format(occlusion_audit.occlusion_recovery_rate * 100) }}%{% else %}—{% endif
@@ -82,16 +82,20 @@
         <article
           class="metric-card {% if occlusion_audit and (occlusion_audit.invalid_reappearances or occlusion_audit.duplicate_occlusion_rows) %}red{% else %}green{% endif %}">
           <span>Log quality</span><strong>{{ (occlusion_audit.invalid_reappearances +
-            occlusion_audit.duplicate_occlusion_rows) if occlusion_audit else 0 }}</strong><small>invalid or duplicate
+            occlusion_audit.duplicate_occlusion_rows) if occlusion_audit else "—" }}</strong><small>invalid or duplicate
             rows</small></article>
       </section>
 
+      {% if occlusion_status %}
+      <aside class="quality-alert"><strong>Occlusion metrics pending.</strong> {{ occlusion_status }}</aside>
+      {% endif %}
       {% if occlusion_audit and (occlusion_audit.invalid_reappearances or occlusion_audit.duplicate_occlusion_rows) %}
       <aside class="quality-alert"><strong>Legacy log detected.</strong> {{ occlusion_audit.invalid_reappearances }}
         invalid reappearances and {{ occlusion_audit.duplicate_occlusion_rows }} duplicate rows are excluded. Run
         tracking again to create a clean audit trail.</aside>
       {% endif %}
 
+      <p class="hero-copy">Tables preview up to {{ row_preview_limit }} rows per log; totals reflect the full logs. Use the download links to inspect all records.</p>
       <nav class="tab-nav" aria-label="Dashboard sections">
         <button class="active" data-bs-toggle="tab" data-bs-target="#overview" type="button">Overview</button>
         <button data-bs-toggle="tab" data-bs-target="#video" type="button">Tracked video</button>
@@ -116,7 +120,7 @@
                 <div><span>Lane observations</span><strong>{{ lane_data | length }}</strong></div>
                 <div><span>Behavior predictions</span><strong>{{ prediction_data | length }}</strong></div>
                 <div><span>Safety advisories</span><strong>{{ planning_data | length }}</strong></div>
-                <div><span>Raw event rows</span><strong>{{ occlusion_data | length }}</strong></div>
+                <div><span>Raw event rows</span><strong>{{ occlusion_data | length if occlusion_audit else "—" }}</strong></div>
               </div>
             </article>
             <article class="panel methodology-panel">
@@ -124,7 +128,7 @@
               <h2>What these numbers mean</h2>
               <p>Occlusion metrics come from tracker state transitions. Behavior and risk values are explainable
                 rule-based signals, not calibrated model accuracy.</p>
-              <a href="{{ occlusion_file }}" download>Download audit log <span>→</span></a>
+              {% if occlusion_file %}<a href="{{ occlusion_file }}" download>Download audit log <span>→</span></a>{% else %}<p class="empty-state">No verified run-scoped log available.</p>{% endif %}
             </article>
           </div>
         </section>
@@ -172,7 +176,7 @@
                     <th>State</th>
                   </tr>
                 </thead>
-                <tbody>{% for row in occlusion_data %}<tr>
+                <tbody>{% for row in occlusion_data[:row_preview_limit] %}<tr>
                     <td>{{ row.frame }}</td>
                     <td>#{{ row.track_id }}</td>
                     <td><span class="risk {{ 'medium' if row.status == 'occluded' else 'low' }}">{{ row.status }}</span>
@@ -200,7 +204,7 @@
                     <th>Advisory</th>
                   </tr>
                 </thead>
-                <tbody>{% for row in planning_data %}<tr>
+                <tbody>{% for row in planning_data[:row_preview_limit] %}<tr>
                     <td>{{ row.frame }}</td>
                     <td>#{{ row.track_id }}</td>
                     <td><span class="risk {{ row.risk_level | lower }}">{{ row.risk_level }}</span></td>
@@ -228,7 +232,7 @@
                     <th>Result</th>
                   </tr>
                 </thead>
-                <tbody>{% for row in lane_data %}<tr>
+                <tbody>{% for row in lane_data[:row_preview_limit] %}<tr>
                     <td>{{ row.frame }}</td>
                     <td>#{{ row.track_id }}</td>
                     <td>{{ row.prev_lane or '—' }}</td>
@@ -257,7 +261,7 @@
                     <th>Slow down</th>
                   </tr>
                 </thead>
-                <tbody>{% for row in prediction_data %}<tr>
+                <tbody>{% for row in prediction_data[:row_preview_limit] %}<tr>
                     <td>{{ row.frame }}</td>
                     <td>#{{ row.track_id }}</td>
                     <td>{{ row.KEEP_LANE }}</td>
@@ -284,7 +288,7 @@
                     <th>Status</th>
                   </tr>
                 </thead>
-                <tbody>{% for row in occlusion_data %}<tr>
+                <tbody>{% for row in occlusion_data[:row_preview_limit] %}<tr>
                     <td>{{ row.frame }}</td>
                     <td>#{{ row.track_id }}</td>
                     <td><span class="risk {{ 'medium' if row.status == 'occluded' else 'low' }}">{{ row.status }}</span>

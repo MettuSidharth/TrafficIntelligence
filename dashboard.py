@@ -45,27 +45,61 @@ def load_json(filepath):
 
 
 def available_runs():
-    """Return all available run names containing prediction logs."""
-    runs = []
-    if RUNS_DIR.is_dir():
-        for p in RUNS_DIR.rglob("prediction_log.csv"):
-            if p.parent.is_dir() and p.parent != RUNS_DIR:
-                rel = p.parent.relative_to(RUNS_DIR).as_posix()
-                runs.append(rel)
-    return sorted(list(set(runs)))
+    """Enumerate only actual analysis runs under the run root."""
+    root = RUNS_DIR.resolve()
+    paths = set()
+    for filename in ("prediction_log.csv", "lane_validation_log.csv",
+                     "planning_log.csv", "occlusion_status.json"):
+        for artifact in RUNS_DIR.rglob(filename):
+            parent = artifact.parent.resolve()
+            if parent != root and parent.is_relative_to(root):
+                paths.add(parent.relative_to(root).as_posix())
+    return sorted(paths)
 
 
 def latest_analytics_run():
-    """Return the most recently updated run that contains analytics logs."""
-    candidates = [
-        path.parent for path in RUNS_DIR.rglob("prediction_log.csv")
-        if path.parent.is_dir()
-    ] if RUNS_DIR.is_dir() else []
-    return max(candidates, key=lambda path: path.stat().st_mtime, default=PREDICT_DIR)
+    paths = [RUNS_DIR / name for name in available_runs()]
+    return max(paths, key=lambda path: path.stat().st_mtime, default=PREDICT_DIR)
+
+
+def run_occlusion(run_dir):
+    """Never substitute a global log. Missing/partial/invalid data are not zero."""
+    manifest = run_dir / "occlusion_status.json"
+    log = run_dir / "occlusion_log.json"
+    if not manifest.is_file():
+        return [], None, "No run-scoped occlusion evidence. Re-run tracking to measure events."
+    try:
+        meta = load_json(manifest)
+        if not isinstance(meta, dict):
+            raise ValueError("Invalid manifest")
+        status = meta.get("status")
+        if status != "complete":
+            return [], None, f"Occlusion evidence unavailable: run status {status or 'unknown'}."
+        events = load_json(log)
+        if not log.is_file() or not isinstance(events, list) or len(events) != meta.get("event_count"):
+            raise ValueError("Missing or mismatched event file")
+        if any(not isinstance(e, dict) or type(e.get("frame")) is not int
+               or type(e.get("track_id")) is not int
+               or e.get("status") not in {"occluded", "reappeared", "expired"}
+               for e in events):
+            raise ValueError("Invalid event row")
+        return events, evaluate_occlusion_events(events), None
+    except (OSError, ValueError, TypeError):
+        return [], None, "Occlusion evidence is invalid or incomplete for this run."
 
 
 def source_video_for_run(run_dir):
     """Resolve the local input video that produced a named saved run."""
+    try:
+        meta = load_json(run_dir / "occlusion_status.json")
+        name = meta.get("source") if isinstance(meta, dict) else None
+        if name:
+            for video in (INPUT_VIDEO, *EXTERNAL_VIDEOS_DIR.glob("*.mp4")):
+                if video.is_file() and video.name == name:
+                    return video
+            return None
+    except (OSError, ValueError, TypeError):
+        return None
     run_name = run_dir.name
     
     # 1. Exact deterministic mappings
@@ -95,7 +129,9 @@ def source_video_for_run(run_dir):
 def index():
     all_runs = available_runs()
     selected_run = request.args.get("run")
-    if selected_run and (RUNS_DIR / selected_run).is_dir():
+    if selected_run:
+        if selected_run not in all_runs:
+            abort(404)
         run_dir = RUNS_DIR / selected_run
     else:
         run_dir = latest_analytics_run()
@@ -106,9 +142,7 @@ def index():
     prediction_data = load_csv(run_dir / "prediction_log.csv")
     planning_data = load_csv(run_dir / "planning_log.csv")
 
-    # JSON log from logs/
-    occlusion_data = load_json(LOGS_DIR / "occlusion_log.json")
-    occlusion_audit = evaluate_occlusion_events(occlusion_data) if isinstance(occlusion_data, list) else None
+    occlusion_data, occlusion_audit, occlusion_status = run_occlusion(run_dir)
 
     # ── Tracked-video detection ────────────────────────────────────────
     VIDEO_EXTS = (".mp4", ".avi", ".mkv", ".webm")
@@ -163,11 +197,13 @@ def index():
         planning_count=len(planning_data),
         occlusion_count=len(occlusion_data),
         occlusion_audit=occlusion_audit,
+        occlusion_status=occlusion_status,
+        row_preview_limit=250,
         planning_file=f"/runs/{run_path}/planning_log.csv",
         lane_file=f"/runs/{run_path}/lane_validation_log.csv",
         prediction_file=f"/runs/{run_path}/prediction_log.csv",
-        occlusion_file="/occlusion-log",
-        input_video_path=f"/source-video/{source_video.name}" if source_video.is_file() else None,
+        occlusion_file=f"/runs/{run_path}/occlusion_log.json" if occlusion_audit is not None else None,
+        input_video_path=f"/source-video/{source_video.name}" if source_video and source_video.is_file() else None,
     )
 
 
@@ -177,15 +213,13 @@ def video(filename):
 
 @app.route('/runs/<path:filename>')
 def runs_files(filename):
+    # Resolve symlinks as well as traversal before serving local run files.
+    if not (RUNS_DIR / filename).resolve().is_relative_to(RUNS_DIR.resolve()):
+        abort(404)
     # Serve run files with explicit MIME type for video files to ensure proper playback
     if filename.lower().endswith('.mp4'):
         return send_from_directory(str(RUNS_DIR), filename, mimetype='video/mp4')
     return send_from_directory(str(RUNS_DIR), filename)
-
-
-@app.route('/occlusion-log')
-def occlusion_log():
-    return send_from_directory(str(LOGS_DIR), 'occlusion_log.json', as_attachment=True)
 
 
 @app.route('/source-video/<filename>')

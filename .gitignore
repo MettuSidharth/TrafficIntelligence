@@ -26,3 +26,15 @@ logs/
 # OS generated files
 .DS_Store
 Thumbs.db
+
+# Local audit environment and caches
+.audit-venv/
+
+# Checked-in synthetic audit evidence only
+!eval/fixtures/synthetic_results.json
+!eval/fixtures/dashboard_preview_results.json
+.tracker-venv/
+benchmark_runs/
+
+# Reproducible benchmark reports (not raw data or predictions)
+!eval/benchmarks/*.json

@@ -1,0 +1,44 @@
+{
+  "source_kind": "development",
+  "cache_sha256": "d4d95b71cac9331ea176a2565aa170b011979ba2c98e037ffa6a150b4368d753",
+  "gt_sha256": "75f2460ac8ba193985779a45cb9312515a09386a53b328095a16287de6ec55e9",
+  "rows": [
+    {
+      "confidence": 0.05,
+      "iou_threshold": 0.5,
+      "TP": 948,
+      "FP": 679,
+      "FN": 44,
+      "precision": 0.5826674861708666,
+      "recall": 0.9556451612903226
+    },
+    {
+      "confidence": 0.1,
+      "iou_threshold": 0.5,
+      "TP": 915,
+      "FP": 333,
+      "FN": 77,
+      "precision": 0.7331730769230769,
+      "recall": 0.9223790322580645
+    },
+    {
+      "confidence": 0.3,
+      "iou_threshold": 0.5,
+      "TP": 767,
+      "FP": 50,
+      "FN": 225,
+      "precision": 0.9388004895960832,
+      "recall": 0.7731854838709677
+    },
+    {
+      "confidence": 0.6,
+      "iou_threshold": 0.5,
+      "TP": 463,
+      "FP": 0,
+      "FN": 529,
+      "precision": 1.0,
+      "recall": 0.46673387096774194
+    }
+  ],
+  "note": "Framewise IoU=.5, not mAP or identity metrics; no threshold selected using these results."
+}

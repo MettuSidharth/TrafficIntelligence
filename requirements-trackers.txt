@@ -1,0 +1,10 @@
+# Use separate tracker env; TrackEval audit dependencies are independent.
+# CPU-only wheels may be installed from official PyTorch CPU index first.
+torch==2.7.1
+torchvision==0.22.1
+setuptools==80.9.0
+numpy==2.2.6
+opencv-python==4.12.0.88
+ultralytics==8.3.200
+deep-sort-realtime==1.3.2
+-e ./boxmot

@@ -1,0 +1,16 @@
+{
+  "source": "synthetic 1000 prediction rows; Flask test client; no videos or GT",
+  "baseline": "3ba3a5c75487cea5ec1bde06bd7c06f8905078b3",
+  "measured_requests_per_version": 7,
+  "results": {
+    "original": {
+      "html_bytes": 196305,
+      "median_request_ms": 23.845
+    },
+    "bounded_preview": {
+      "html_bytes": 55619,
+      "median_request_ms": 12.553
+    }
+  },
+  "html_bytes_reduction_pct": 71.67
+}

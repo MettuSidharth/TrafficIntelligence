@@ -1,0 +1,36 @@
+{
+  "protocol": "preprocessed class-agnostic vehicle MOT / TrackEval 1.3.0",
+  "source_kind": "synthetic",
+  "frames": 2,
+  "gt_sha256": "df9b05c8938564b8834d0dd9774089461ff78f06ee18eb1c84b0bd6b90b75398",
+  "metrics_scale": "fractions; HOTA averaged over TrackEval thresholds; CLEAR/Identity IoU=0.5",
+  "warning": "No official UA-DETRAC score; compare only identical preprocessed GT and detections",
+  "trackers": {
+    "perfect_fixture": {
+      "prediction_sha256": "df9b05c8938564b8834d0dd9774089461ff78f06ee18eb1c84b0bd6b90b75398",
+      "HOTA": 1.0,
+      "DetA": 1.0,
+      "AssA": 1.0,
+      "MOTA": 1.0,
+      "IDF1": 1.0,
+      "ID_switches": 0,
+      "FP": 0,
+      "FN": 0,
+      "GT_detections": 4,
+      "tracker_detections": 4
+    },
+    "id_swap_fixture": {
+      "prediction_sha256": "1635d36cb91bb893b3a6bb6bfd7d94770ebd6a1545ad9c72c259e81a69845aa1",
+      "HOTA": 0.5773502691896258,
+      "DetA": 1.0,
+      "AssA": 0.33333333333333326,
+      "MOTA": 0.5,
+      "IDF1": 0.5,
+      "ID_switches": 2,
+      "FP": 0,
+      "FN": 0,
+      "GT_detections": 4,
+      "tracker_detections": 4
+    }
+  }
+}

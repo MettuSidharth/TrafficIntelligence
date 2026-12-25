@@ -6,8 +6,6 @@ from pathlib import Path
 import cv2
 import numpy as np
 import torch
-import json
-import os
 
 from boxmot import TRACKERS
 from boxmot.detectors import (default_imgsz, get_yolo_inferer,
@@ -23,10 +21,7 @@ checker.check_packages(("ultralytics", ))  # install
 
 from ultralytics import YOLO
 from boxmot.addons.occlusion.occlusion_state import OcclusionState
-
-from boxmot.addons.occlusion.occlusion_logger import OcclusionLogger
-
-from boxmot.addons.occlusion.occlusion_state import OcclusionState
+from boxmot.addons.occlusion.run_log import begin_run, finish_run
 from boxmot.addons.occlusion.occlusion_visuals import (
     draw_trajectory,
     draw_occlusion_text,
@@ -56,29 +51,12 @@ from boxmot.addons.visual.telemetry_hud import (
 )
 
 
-def flush_occlusion_logs(predictor):
-    """Save buffered occlusion events to JSON once at the end of tracking."""
-    if hasattr(predictor, "occlusion_events") and predictor.occlusion_events:
-        BASE_DIR = os.path.dirname(
-            os.path.dirname(
-                os.path.dirname(
-                    os.path.dirname(os.path.abspath(__file__))
-                )
-            )
-        )
-        LOG_PATH = os.path.join(BASE_DIR, "logs", "occlusion_log.json")
-        os.makedirs(os.path.dirname(LOG_PATH), exist_ok=True)
-        with open(LOG_PATH, "w") as f:
-            json.dump(predictor.occlusion_events, f, indent=2)
-        LOGGER.opt(colors=True).info(
-            f"<bold><green>Successfully saved {len(predictor.occlusion_events)} occlusion events to:</green></bold> <cyan>{LOG_PATH}</cyan>"
-        )
-        predictor.occlusion_events = []
-
-
-def on_predict_end(predictor):
-    """Callback triggered at the end of prediction to flush buffered logs."""
-    flush_occlusion_logs(predictor)
+def flush_occlusion_logs(predictor, status):
+    """Finalize only this predictor's run; never overwrite the shared legacy log."""
+    args = predictor.custom_args
+    if getattr(args, "enable_occlusion_addon", False):
+        finish_run(predictor.save_dir, predictor.occlusion_events, status, args.source)
+        LOGGER.info(f"Saved {len(predictor.occlusion_events)} occlusion events ({status})")
 
 
 class VideoWriter:
@@ -129,10 +107,16 @@ def on_predict_start(predictor, args, timing_stats=None):
     assert args.tracking_method in TRACKERS, \
         f"'{args.tracking_method}' is not supported. Supported ones are {TRACKERS}"
 
+    predictor.custom_args = args
+    predictor.occlusion_events = []
+    begin_run(predictor.save_dir, getattr(args, "enable_occlusion_addon", False), args.source)
+
     tracking_config = TRACKER_CONFIGS / (args.tracking_method + '.yaml')
     trackers = []
     # Ensure at least 1 tracker is created (bs might be 0 for some sources)
     batch_size = max(1, predictor.dataset.bs)
+    if batch_size != 1:
+        raise ValueError("Traffic analytics supports one video at a time; shared IDs across streams are ambiguous.")
     for i in range(batch_size):
         tracker = create_tracker(
             args.tracking_method,
@@ -153,8 +137,6 @@ def on_predict_start(predictor, args, timing_stats=None):
         trackers.append(tracker)
 
     predictor.trackers = trackers
-    predictor.custom_args = args  # Store for later use
-    predictor.occlusion_events = []
     predictor.track_risk_info = {}
     # Initialize occlusion state if addon enabled
     if getattr(args, "enable_occlusion_addon", False):
@@ -560,11 +542,13 @@ def main(args):
     # Initialize quit flag
     args._user_quit = False
     
-    # Iterate through results to run the tracking pipeline
+    # Only exhausted streams are complete; interrupted/error runs are not benchmarks.
+    run_status = "failed"
     try:
         for result in results:
             # Check if user requested quit
             if args._user_quit:
+                run_status = "interrupted"
                 break
                 
             # Record Ultralytics timing from result.speed (populated after yield)
@@ -572,9 +556,17 @@ def main(args):
                 timing_stats.totals['preprocess'] += result.speed.get('preprocess', 0) or 0
                 timing_stats.totals['inference'] += result.speed.get('inference', 0) or 0
                 timing_stats.totals['postprocess'] += result.speed.get('postprocess', 0) or 0
+        else:
+            run_status = "complete"
     except KeyboardInterrupt:
-        pass  # Handle Ctrl+C gracefully
+        run_status = "interrupted"
     finally:
+        predictor = getattr(yolo, "predictor", None)
+        if predictor is not None and hasattr(predictor, "custom_args"):
+            try:
+                flush_occlusion_logs(predictor, run_status)
+            except OSError as exc:
+                LOGGER.error(f"Could not finalize occlusion artifacts: {exc}")
         # Release video writer
         if video_writer is not None:
             video_writer.release()

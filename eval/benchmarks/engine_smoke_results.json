@@ -1,0 +1,48 @@
+{
+  "smoke": {
+    "manifest": {
+      "status": "complete",
+      "source": "smoke_images",
+      "event_count": 0
+    },
+    "csv_rows": {},
+    "video_frames": 30,
+    "video_readable": true,
+    "http_dashboard_status": 200,
+    "event_consistency": {
+      "tracks_seen": 0,
+      "occlusion_events": 0,
+      "recovered_occlusions": 0,
+      "expired_occlusions": 0,
+      "unresolved_occlusions": 0,
+      "invalid_reappearances": 0,
+      "duplicate_occlusion_rows": 0,
+      "occlusion_recovery_rate": null
+    }
+  },
+  "detrac_smoke": {
+    "manifest": {
+      "status": "complete",
+      "source": "images",
+      "event_count": 17
+    },
+    "csv_rows": {
+      "lane_validation_log.csv": 557,
+      "prediction_log.csv": 114,
+      "planning_log.csv": 114
+    },
+    "video_frames": 100,
+    "video_readable": true,
+    "http_dashboard_status": 200,
+    "event_consistency": {
+      "tracks_seen": 6,
+      "occlusion_events": 9,
+      "recovered_occlusions": 5,
+      "expired_occlusions": 3,
+      "unresolved_occlusions": 1,
+      "invalid_reappearances": 0,
+      "duplicate_occlusion_rows": 0,
+      "occlusion_recovery_rate": 0.5555555555555556
+    }
+  }
+}
