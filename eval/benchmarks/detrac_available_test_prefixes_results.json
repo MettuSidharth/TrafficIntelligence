@@ -1,0 +1,1222 @@
+{
+  "source_kind": "held-out",
+  "protocol": "Unofficial class-agnostic preprocessed MOT; TrackEval sequence combiner; not official UA-DETRAC PR-MOT",
+  "plan_sha256": "669fae89c7da22eaf52becf41bce5de9933dd00255deff386c3cca4020853daa",
+  "manifest_sha256": "cd1a37e57a04e75a2eea943754e376482ee8bd97fac4f2b65ab5b2472f30f56a",
+  "selection": "Original frozen five-sequence/500-frame plan interrupted by network policy block on HF CDN. Two full 100-frame planned test slices completed. No tracker outcomes used to decide which data was available; rainy and high-density cloudy scenes not downloaded. Exploratory available-prefix comparison includes the third preselected cloudy sequence truncated to contiguous 70 downloaded frames.",
+  "original_planned_sequences": 5,
+  "original_planned_frames": 500,
+  "num_sequences": 3,
+  "frames": 270,
+  "gt_boxes": 1049,
+  "detector": {
+    "name": "YOLO",
+    "checkpoint_sha256": "f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36",
+    "ultralytics_version": "8.3.200",
+    "imgsz": 640,
+    "conf": 0.05,
+    "iou": 0.7,
+    "classes": [
+      2,
+      5,
+      7
+    ],
+    "device": "cpu",
+    "roi_policy": "Clip boxes; ignore if >0.5 box area overlaps any ignore rectangle"
+  },
+  "pooled_detection_diagnostics": [
+    {
+      "confidence": 0.05,
+      "TP": 1049,
+      "FP": 481,
+      "FN": 0,
+      "precision": 0.6856209150326797,
+      "recall": 1.0
+    },
+    {
+      "confidence": 0.1,
+      "TP": 1049,
+      "FP": 309,
+      "FN": 0,
+      "precision": 0.772459499263623,
+      "recall": 1.0
+    },
+    {
+      "confidence": 0.3,
+      "TP": 1039,
+      "FP": 79,
+      "FN": 10,
+      "precision": 0.9293381037567084,
+      "recall": 0.990467111534795
+    },
+    {
+      "confidence": 0.6,
+      "TP": 946,
+      "FP": 8,
+      "FN": 103,
+      "precision": 0.9916142557651991,
+      "recall": 0.9018112488083889
+    }
+  ],
+  "sequences": {
+    "MVI_39031": {
+      "sequence": "MVI_39031",
+      "split": "official test annotations (public research mirror)",
+      "first_frame": 1,
+      "frames": 100,
+      "annotation_total_frames": 1470,
+      "annotation_sha256": "95104c003013c9d9ec5c3a9ee033275a4ea1c6054cfa84cbf7dfd761afe0f0e6",
+      "camera_state": "unstable",
+      "weather": "sunny",
+      "raw_avg_vehicles_per_frame": 1.85,
+      "raw_peak_vehicles": 3,
+      "raw_annotated_vehicle_boxes": 185,
+      "boxes_with_occlusion_children": 0,
+      "retained_gt_boxes": 163,
+      "retained_detector_boxes": 182,
+      "detector_timing": {
+        "wall_fps": 3.0625436545059883,
+        "median_predict_ms": 251.87029150001194,
+        "p95_predict_ms": 832.9838819499994,
+        "median_inference_ms": 232.88198149998607,
+        "discarded_warmup_frames": 1
+      },
+      "common_cache_sha256": "052021310ad31e00dfb4abb0391881c6908c82a8c50f0d6bdd26d8f1e73d8322",
+      "gt_sha256": "393e810f28ad0a6fb4f616cf355c6bbf8f92bc9eb1ba01c77bc42cf1c1f50bdf",
+      "detector_diagnostics": {
+        "source_kind": "held-out",
+        "cache_sha256": "052021310ad31e00dfb4abb0391881c6908c82a8c50f0d6bdd26d8f1e73d8322",
+        "gt_sha256": "393e810f28ad0a6fb4f616cf355c6bbf8f92bc9eb1ba01c77bc42cf1c1f50bdf",
+        "rows": [
+          {
+            "confidence": 0.05,
+            "iou_threshold": 0.5,
+            "TP": 163,
+            "FP": 19,
+            "FN": 0,
+            "precision": 0.8956043956043956,
+            "recall": 1.0
+          },
+          {
+            "confidence": 0.1,
+            "iou_threshold": 0.5,
+            "TP": 163,
+            "FP": 10,
+            "FN": 0,
+            "precision": 0.9421965317919075,
+            "recall": 1.0
+          },
+          {
+            "confidence": 0.3,
+            "iou_threshold": 0.5,
+            "TP": 163,
+            "FP": 4,
+            "FN": 0,
+            "precision": 0.9760479041916168,
+            "recall": 1.0
+          },
+          {
+            "confidence": 0.6,
+            "iou_threshold": 0.5,
+            "TP": 161,
+            "FP": 0,
+            "FN": 2,
+            "precision": 1.0,
+            "recall": 0.9877300613496932
+          }
+        ],
+        "note": "Framewise IoU=.5, not mAP or identity metrics; no threshold selected using these results."
+      }
+    },
+    "MVI_39211": {
+      "sequence": "MVI_39211",
+      "split": "official test annotations (public research mirror)",
+      "first_frame": 1,
+      "frames": 100,
+      "annotation_total_frames": 1566,
+      "annotation_sha256": "86e17975608eaa2d260d078ad84a30f601759f6c5572ebca2c1fc4a417c46b55",
+      "camera_state": "stable",
+      "weather": "sunny",
+      "raw_avg_vehicles_per_frame": 5.87,
+      "raw_peak_vehicles": 7,
+      "raw_annotated_vehicle_boxes": 587,
+      "boxes_with_occlusion_children": 0,
+      "retained_gt_boxes": 505,
+      "retained_detector_boxes": 899,
+      "detector_timing": {
+        "wall_fps": 4.685607097096915,
+        "median_predict_ms": 78.25532699999371,
+        "p95_predict_ms": 458.62087389999994,
+        "median_inference_ms": 68.39919949999285,
+        "discarded_warmup_frames": 1
+      },
+      "common_cache_sha256": "95bb54dc7583280b4e6bdeb62e0f17dbc2e7ea359b5afbb00cffe607845f8d0e",
+      "gt_sha256": "f6b344b11741525fd573b1aed9bb993d5b8e810b5e71cfb25491ea1792b42261",
+      "detector_diagnostics": {
+        "source_kind": "held-out",
+        "cache_sha256": "95bb54dc7583280b4e6bdeb62e0f17dbc2e7ea359b5afbb00cffe607845f8d0e",
+        "gt_sha256": "f6b344b11741525fd573b1aed9bb993d5b8e810b5e71cfb25491ea1792b42261",
+        "rows": [
+          {
+            "confidence": 0.05,
+            "iou_threshold": 0.5,
+            "TP": 505,
+            "FP": 394,
+            "FN": 0,
+            "precision": 0.5617352614015573,
+            "recall": 1.0
+          },
+          {
+            "confidence": 0.1,
+            "iou_threshold": 0.5,
+            "TP": 505,
+            "FP": 263,
+            "FN": 0,
+            "precision": 0.6575520833333334,
+            "recall": 1.0
+          },
+          {
+            "confidence": 0.3,
+            "iou_threshold": 0.5,
+            "TP": 495,
+            "FP": 55,
+            "FN": 10,
+            "precision": 0.9,
+            "recall": 0.9801980198019802
+          },
+          {
+            "confidence": 0.6,
+            "iou_threshold": 0.5,
+            "TP": 404,
+            "FP": 2,
+            "FN": 101,
+            "precision": 0.9950738916256158,
+            "recall": 0.8
+          }
+        ],
+        "note": "Framewise IoU=.5, not mAP or identity metrics; no threshold selected using these results."
+      }
+    },
+    "MVI_40701": {
+      "sequence": "MVI_40701",
+      "split": "official test annotations (public research mirror)",
+      "first_frame": 1,
+      "frames": 70,
+      "annotation_total_frames": 1130,
+      "annotation_sha256": "d2f317e05ff09ebc5a16232c4da78755f5d41c85955bcd57c416caa39e3a0d70",
+      "camera_state": "stable",
+      "weather": "cloudy",
+      "raw_avg_vehicles_per_frame": 6.829,
+      "raw_peak_vehicles": 8,
+      "raw_annotated_vehicle_boxes": 478,
+      "boxes_with_occlusion_children": 70,
+      "protocol_deviation": "Only contiguous frames 1\u201370 were available when CDN access was blocked; no tracker results used to choose this prefix.",
+      "retained_gt_boxes": 381,
+      "retained_detector_boxes": 449,
+      "detector_timing": {
+        "wall_fps": 2.371642588400581,
+        "median_predict_ms": 327.2582970000144,
+        "p95_predict_ms": 1091.453908600016,
+        "median_inference_ms": 312.43367850004233,
+        "discarded_warmup_frames": 1
+      },
+      "common_cache_sha256": "e77595f539fac43f8b0a94cb939eceaca76c40a0580a58af4dfc24b8bf5089c4",
+      "gt_sha256": "b1421823504c18e5c9eba2f23060447ef38dcc85d1893e2761044980a5cd8f52",
+      "detector_diagnostics": {
+        "source_kind": "held-out",
+        "cache_sha256": "e77595f539fac43f8b0a94cb939eceaca76c40a0580a58af4dfc24b8bf5089c4",
+        "gt_sha256": "b1421823504c18e5c9eba2f23060447ef38dcc85d1893e2761044980a5cd8f52",
+        "rows": [
+          {
+            "confidence": 0.05,
+            "iou_threshold": 0.5,
+            "TP": 381,
+            "FP": 68,
+            "FN": 0,
+            "precision": 0.8485523385300668,
+            "recall": 1.0
+          },
+          {
+            "confidence": 0.1,
+            "iou_threshold": 0.5,
+            "TP": 381,
+            "FP": 36,
+            "FN": 0,
+            "precision": 0.9136690647482014,
+            "recall": 1.0
+          },
+          {
+            "confidence": 0.3,
+            "iou_threshold": 0.5,
+            "TP": 381,
+            "FP": 20,
+            "FN": 0,
+            "precision": 0.9501246882793017,
+            "recall": 1.0
+          },
+          {
+            "confidence": 0.6,
+            "iou_threshold": 0.5,
+            "TP": 381,
+            "FP": 6,
+            "FN": 0,
+            "precision": 0.9844961240310077,
+            "recall": 1.0
+          }
+        ],
+        "note": "Framewise IoU=.5, not mAP or identity metrics; no threshold selected using these results."
+      }
+    }
+  },
+  "trackers": {
+    "ocsort": {
+      "implementation": {
+        "implementation": "vendored BoxMOT ocsort",
+        "config_sha256": "02581622f104a93ce062a9128963849e93ac4260c730461a385d42cf17d056a3",
+        "parameters": {
+          "min_conf": 0.1,
+          "det_thresh": 0.6,
+          "max_age": 30,
+          "min_hits": 3,
+          "delta_t": 3,
+          "asso_func": "iou",
+          "use_byte": false,
+          "inertia": 0.1,
+          "Q_xy_scaling": 0.01,
+          "Q_s_scaling": 0.0001
+        }
+      },
+      "pooled_metrics": {
+        "HOTA": 0.8072243693932593,
+        "DetA": 0.7626823190102987,
+        "AssA": 0.8606628942536169,
+        "MOTA": 0.8531935176358436,
+        "IDF1": 0.9211873080859775,
+        "ID_switches": 0,
+        "FP": 5,
+        "FN": 149
+      },
+      "equal_scene_macro_metrics": {
+        "HOTA": 0.8189870055124473,
+        "DetA": 0.7982875421689255,
+        "AssA": 0.842786163126487,
+        "MOTA": 0.8861963216755471,
+        "IDF1": 0.9353561321395578
+      },
+      "pooled_repeats": [
+        {
+          "HOTA": 0.8072243693932593,
+          "DetA": 0.7626823190102987,
+          "AssA": 0.8606628942536169,
+          "MOTA": 0.8531935176358436,
+          "IDF1": 0.9211873080859775,
+          "ID_switches": 0,
+          "FP": 5,
+          "FN": 149
+        },
+        {
+          "HOTA": 0.8072243693932593,
+          "DetA": 0.7626823190102987,
+          "AssA": 0.8606628942536169,
+          "MOTA": 0.8531935176358436,
+          "IDF1": 0.9211873080859775,
+          "ID_switches": 0,
+          "FP": 5,
+          "FN": 149
+        },
+        {
+          "HOTA": 0.8072243693932593,
+          "DetA": 0.7626823190102987,
+          "AssA": 0.8606628942536169,
+          "MOTA": 0.8531935176358436,
+          "IDF1": 0.9211873080859775,
+          "ID_switches": 0,
+          "FP": 5,
+          "FN": 149
+        }
+      ],
+      "pooled_metrics_identical": true,
+      "pooled_tracker_only_fps": 374.8805656552583,
+      "pooled_tracker_fps_repeats": [
+        374.8805656552583,
+        563.7418905011042,
+        215.35721539399964
+      ],
+      "per_sequence": {
+        "MVI_39031": {
+          "status": "complete",
+          "implementation": {
+            "implementation": "vendored BoxMOT ocsort",
+            "config_sha256": "02581622f104a93ce062a9128963849e93ac4260c730461a385d42cf17d056a3",
+            "parameters": {
+              "min_conf": 0.1,
+              "det_thresh": 0.6,
+              "max_age": 30,
+              "min_hits": 3,
+              "delta_t": 3,
+              "asso_func": "iou",
+              "use_byte": false,
+              "inertia": 0.1,
+              "Q_xy_scaling": 0.01,
+              "Q_s_scaling": 0.0001
+            }
+          },
+          "median_metrics": {
+            "HOTA": 0.8487087824645532,
+            "DetA": 0.8440956297652925,
+            "AssA": 0.854369704330975,
+            "MOTA": 0.950920245398773,
+            "IDF1": 0.9748427672955975,
+            "ID_switches": 0,
+            "FP": 0,
+            "FN": 8
+          },
+          "metrics_identical_across_repeats": true,
+          "median_tracker_only_fps": 296.1991517506763,
+          "median_p95_update_ms": 8.263831450034326,
+          "runs": [
+            {
+              "HOTA": 0.8487087824645532,
+              "DetA": 0.8440956297652925,
+              "AssA": 0.854369704330975,
+              "MOTA": 0.950920245398773,
+              "IDF1": 0.9748427672955975,
+              "ID_switches": 0,
+              "FP": 0,
+              "FN": 8,
+              "GT_detections": 163,
+              "tracker_detections": 155,
+              "original_output_rows": 155,
+              "retained_output_rows": 155,
+              "prediction_sha256": "6bfb46704b1fdb534c014910a9585234bca9e488d789dbc9c5e00ff3785d53c2",
+              "tracker_only_fps": 296.1991517506763,
+              "p95_update_ms": 8.263831450034326
+            },
+            {
+              "HOTA": 0.8487087824645532,
+              "DetA": 0.8440956297652925,
+              "AssA": 0.854369704330975,
+              "MOTA": 0.950920245398773,
+              "IDF1": 0.9748427672955975,
+              "ID_switches": 0,
+              "FP": 0,
+              "FN": 8,
+              "GT_detections": 163,
+              "tracker_detections": 155,
+              "original_output_rows": 155,
+              "retained_output_rows": 155,
+              "prediction_sha256": "6bfb46704b1fdb534c014910a9585234bca9e488d789dbc9c5e00ff3785d53c2",
+              "tracker_only_fps": 746.3156300467411,
+              "p95_update_ms": 3.1757373500084887
+            },
+            {
+              "HOTA": 0.8487087824645532,
+              "DetA": 0.8440956297652925,
+              "AssA": 0.854369704330975,
+              "MOTA": 0.950920245398773,
+              "IDF1": 0.9748427672955975,
+              "ID_switches": 0,
+              "FP": 0,
+              "FN": 8,
+              "GT_detections": 163,
+              "tracker_detections": 155,
+              "original_output_rows": 155,
+              "retained_output_rows": 155,
+              "prediction_sha256": "6bfb46704b1fdb534c014910a9585234bca9e488d789dbc9c5e00ff3785d53c2",
+              "tracker_only_fps": 117.00022801821471,
+              "p95_update_ms": 23.187558399962413
+            }
+          ]
+        },
+        "MVI_39211": {
+          "status": "complete",
+          "implementation": {
+            "implementation": "vendored BoxMOT ocsort",
+            "config_sha256": "02581622f104a93ce062a9128963849e93ac4260c730461a385d42cf17d056a3",
+            "parameters": {
+              "min_conf": 0.1,
+              "det_thresh": 0.6,
+              "max_age": 30,
+              "min_hits": 3,
+              "delta_t": 3,
+              "asso_func": "iou",
+              "use_byte": false,
+              "inertia": 0.1,
+              "Q_xy_scaling": 0.01,
+              "Q_s_scaling": 0.0001
+            }
+          },
+          "median_metrics": {
+            "HOTA": 0.6678014124366525,
+            "DetA": 0.6168773715311204,
+            "AssA": 0.7263078186998693,
+            "MOTA": 0.7207920792079208,
+            "IDF1": 0.8377445339470656,
+            "ID_switches": 0,
+            "FP": 0,
+            "FN": 141
+          },
+          "metrics_identical_across_repeats": true,
+          "median_tracker_only_fps": 431.9044052508612,
+          "median_p95_update_ms": 3.9719049499694843,
+          "runs": [
+            {
+              "HOTA": 0.6678014124366525,
+              "DetA": 0.6168773715311204,
+              "AssA": 0.7263078186998693,
+              "MOTA": 0.7207920792079208,
+              "IDF1": 0.8377445339470656,
+              "ID_switches": 0,
+              "FP": 0,
+              "FN": 141,
+              "GT_detections": 505,
+              "tracker_detections": 364,
+              "original_output_rows": 364,
+              "retained_output_rows": 364,
+              "prediction_sha256": "e85c2c8059481a0fece2e622f3062aeeaec26090bf5387ece4083fd0d077bac8",
+              "tracker_only_fps": 431.9044052508612,
+              "p95_update_ms": 4.221231600027408
+            },
+            {
+              "HOTA": 0.6678014124366525,
+              "DetA": 0.6168773715311204,
+              "AssA": 0.7263078186998693,
+              "MOTA": 0.7207920792079208,
+              "IDF1": 0.8377445339470656,
+              "ID_switches": 0,
+              "FP": 0,
+              "FN": 141,
+              "GT_detections": 505,
+              "tracker_detections": 364,
+              "original_output_rows": 364,
+              "retained_output_rows": 364,
+              "prediction_sha256": "e85c2c8059481a0fece2e622f3062aeeaec26090bf5387ece4083fd0d077bac8",
+              "tracker_only_fps": 554.7328805303716,
+              "p95_update_ms": 3.143533850038693
+            },
+            {
+              "HOTA": 0.6678014124366525,
+              "DetA": 0.6168773715311204,
+              "AssA": 0.7263078186998693,
+              "MOTA": 0.7207920792079208,
+              "IDF1": 0.8377445339470656,
+              "ID_switches": 0,
+              "FP": 0,
+              "FN": 141,
+              "GT_detections": 505,
+              "tracker_detections": 364,
+              "original_output_rows": 364,
+              "retained_output_rows": 364,
+              "prediction_sha256": "e85c2c8059481a0fece2e622f3062aeeaec26090bf5387ece4083fd0d077bac8",
+              "tracker_only_fps": 426.50306418548183,
+              "p95_update_ms": 3.9719049499694843
+            }
+          ]
+        },
+        "MVI_40701": {
+          "status": "complete",
+          "implementation": {
+            "implementation": "vendored BoxMOT ocsort",
+            "config_sha256": "02581622f104a93ce062a9128963849e93ac4260c730461a385d42cf17d056a3",
+            "parameters": {
+              "min_conf": 0.1,
+              "det_thresh": 0.6,
+              "max_age": 30,
+              "min_hits": 3,
+              "delta_t": 3,
+              "asso_func": "iou",
+              "use_byte": false,
+              "inertia": 0.1,
+              "Q_xy_scaling": 0.01,
+              "Q_s_scaling": 0.0001
+            }
+          },
+          "median_metrics": {
+            "HOTA": 0.9404508216361362,
+            "DetA": 0.9338896252103634,
+            "AssA": 0.9476809663486169,
+            "MOTA": 0.9868766404199475,
+            "IDF1": 0.9934810951760105,
+            "ID_switches": 0,
+            "FP": 5,
+            "FN": 0
+          },
+          "metrics_identical_across_repeats": true,
+          "median_tracker_only_fps": 425.35911307676986,
+          "median_p95_update_ms": 4.0329149500564645,
+          "runs": [
+            {
+              "HOTA": 0.9404508216361362,
+              "DetA": 0.9338896252103634,
+              "AssA": 0.9476809663486169,
+              "MOTA": 0.9868766404199475,
+              "IDF1": 0.9934810951760105,
+              "ID_switches": 0,
+              "FP": 5,
+              "FN": 0,
+              "GT_detections": 381,
+              "tracker_detections": 386,
+              "original_output_rows": 386,
+              "retained_output_rows": 386,
+              "prediction_sha256": "1907d2ebde1d6a68c41cea7845479f8761b4e24e4e3019d8223c2013406d04f3",
+              "tracker_only_fps": 463.3123439830044,
+              "p95_update_ms": 3.595777199984695
+            },
+            {
+              "HOTA": 0.9404508216361362,
+              "DetA": 0.9338896252103634,
+              "AssA": 0.9476809663486169,
+              "MOTA": 0.9868766404199475,
+              "IDF1": 0.9934810951760105,
+              "ID_switches": 0,
+              "FP": 5,
+              "FN": 0,
+              "GT_detections": 381,
+              "tracker_detections": 386,
+              "original_output_rows": 386,
+              "retained_output_rows": 386,
+              "prediction_sha256": "1907d2ebde1d6a68c41cea7845479f8761b4e24e4e3019d8223c2013406d04f3",
+              "tracker_only_fps": 425.05626530674715,
+              "p95_update_ms": 4.0329149500564645
+            },
+            {
+              "HOTA": 0.9404508216361362,
+              "DetA": 0.9338896252103634,
+              "AssA": 0.9476809663486169,
+              "MOTA": 0.9868766404199475,
+              "IDF1": 0.9934810951760105,
+              "ID_switches": 0,
+              "FP": 5,
+              "FN": 0,
+              "GT_detections": 381,
+              "tracker_detections": 386,
+              "original_output_rows": 386,
+              "retained_output_rows": 386,
+              "prediction_sha256": "1907d2ebde1d6a68c41cea7845479f8761b4e24e4e3019d8223c2013406d04f3",
+              "tracker_only_fps": 425.35911307676986,
+              "p95_update_ms": 4.334396350020597
+            }
+          ]
+        }
+      }
+    },
+    "bytetrack": {
+      "implementation": {
+        "implementation": "vendored BoxMOT bytetrack",
+        "config_sha256": "8c9120c3f6ff73f1615f517ba3eb89acce2d4c58289f33ba39b2e6c922b260a4",
+        "parameters": {
+          "min_conf": 0.1,
+          "track_thresh": 0.6,
+          "track_buffer": 30,
+          "match_thresh": 0.9,
+          "frame_rate": 25.0
+        }
+      },
+      "pooled_metrics": {
+        "HOTA": 0.8433546664813704,
+        "DetA": 0.8108789645081185,
+        "AssA": 0.885214701677757,
+        "MOTA": 0.9361296472831268,
+        "IDF1": 0.9674282936315022,
+        "ID_switches": 0,
+        "FP": 13,
+        "FN": 54
+      },
+      "equal_scene_macro_metrics": {
+        "HOTA": 0.8383925326677348,
+        "DetA": 0.8198240566917693,
+        "AssA": 0.8600640778799392,
+        "MOTA": 0.9339275978706513,
+        "IDF1": 0.9661458456712059
+      },
+      "pooled_repeats": [
+        {
+          "HOTA": 0.8433546664813704,
+          "DetA": 0.8108789645081185,
+          "AssA": 0.885214701677757,
+          "MOTA": 0.9361296472831268,
+          "IDF1": 0.9674282936315022,
+          "ID_switches": 0,
+          "FP": 13,
+          "FN": 54
+        },
+        {
+          "HOTA": 0.8433546664813704,
+          "DetA": 0.8108789645081185,
+          "AssA": 0.885214701677757,
+          "MOTA": 0.9361296472831268,
+          "IDF1": 0.9674282936315022,
+          "ID_switches": 0,
+          "FP": 13,
+          "FN": 54
+        },
+        {
+          "HOTA": 0.8433546664813704,
+          "DetA": 0.8108789645081185,
+          "AssA": 0.885214701677757,
+          "MOTA": 0.9361296472831268,
+          "IDF1": 0.9674282936315022,
+          "ID_switches": 0,
+          "FP": 13,
+          "FN": 54
+        }
+      ],
+      "pooled_metrics_identical": true,
+      "pooled_tracker_only_fps": 416.6693628007143,
+      "pooled_tracker_fps_repeats": [
+        204.1918226171221,
+        416.6693628007143,
+        474.2521407771841
+      ],
+      "per_sequence": {
+        "MVI_39031": {
+          "status": "complete",
+          "implementation": {
+            "implementation": "vendored BoxMOT bytetrack",
+            "config_sha256": "8c9120c3f6ff73f1615f517ba3eb89acce2d4c58289f33ba39b2e6c922b260a4",
+            "parameters": {
+              "min_conf": 0.1,
+              "track_thresh": 0.6,
+              "track_buffer": 30,
+              "match_thresh": 0.9,
+              "frame_rate": 25.0
+            }
+          },
+          "median_metrics": {
+            "HOTA": 0.8030980616904365,
+            "DetA": 0.7827576429631179,
+            "AssA": 0.8257468156459996,
+            "MOTA": 0.9079754601226994,
+            "IDF1": 0.9535603715170279,
+            "ID_switches": 0,
+            "FP": 6,
+            "FN": 9
+          },
+          "metrics_identical_across_repeats": true,
+          "median_tracker_only_fps": 488.2222771348556,
+          "median_p95_update_ms": 4.46090895000566,
+          "runs": [
+            {
+              "HOTA": 0.8030980616904365,
+              "DetA": 0.7827576429631179,
+              "AssA": 0.8257468156459996,
+              "MOTA": 0.9079754601226994,
+              "IDF1": 0.9535603715170279,
+              "ID_switches": 0,
+              "FP": 6,
+              "FN": 9,
+              "GT_detections": 163,
+              "tracker_detections": 160,
+              "original_output_rows": 160,
+              "retained_output_rows": 160,
+              "prediction_sha256": "dde2caf582f1f0ee4bbd6faaab2f4bc0a9d1d3bd1667e8c5a015edb05ec9c0ad",
+              "tracker_only_fps": 104.49036191663906,
+              "p95_update_ms": 30.45294085000589
+            },
+            {
+              "HOTA": 0.8030980616904365,
+              "DetA": 0.7827576429631179,
+              "AssA": 0.8257468156459996,
+              "MOTA": 0.9079754601226994,
+              "IDF1": 0.9535603715170279,
+              "ID_switches": 0,
+              "FP": 6,
+              "FN": 9,
+              "GT_detections": 163,
+              "tracker_detections": 160,
+              "original_output_rows": 160,
+              "retained_output_rows": 160,
+              "prediction_sha256": "9c371e016dfe4f6d00e027d4a4ee1bcecbaa998cfe0bb27db303f4bd2e9f2a4f",
+              "tracker_only_fps": 488.2222771348556,
+              "p95_update_ms": 4.46090895000566
+            },
+            {
+              "HOTA": 0.8030980616904365,
+              "DetA": 0.7827576429631179,
+              "AssA": 0.8257468156459996,
+              "MOTA": 0.9079754601226994,
+              "IDF1": 0.9535603715170279,
+              "ID_switches": 0,
+              "FP": 6,
+              "FN": 9,
+              "GT_detections": 163,
+              "tracker_detections": 160,
+              "original_output_rows": 160,
+              "retained_output_rows": 160,
+              "prediction_sha256": "f7750b6b6e99dd9b984c027421dcd390b1f0100788c983ae1d641a16d0468fa3",
+              "tracker_only_fps": 729.1497017840303,
+              "p95_update_ms": 2.446313400008648
+            }
+          ]
+        },
+        "MVI_39211": {
+          "status": "complete",
+          "implementation": {
+            "implementation": "vendored BoxMOT bytetrack",
+            "config_sha256": "8c9120c3f6ff73f1615f517ba3eb89acce2d4c58289f33ba39b2e6c922b260a4",
+            "parameters": {
+              "min_conf": 0.1,
+              "track_thresh": 0.6,
+              "track_buffer": 30,
+              "match_thresh": 0.9,
+              "frame_rate": 25.0
+            }
+          },
+          "median_metrics": {
+            "HOTA": 0.77608925925762,
+            "DetA": 0.7474254696433295,
+            "AssA": 0.8111630889585714,
+            "MOTA": 0.906930693069307,
+            "IDF1": 0.9513960703205792,
+            "ID_switches": 0,
+            "FP": 2,
+            "FN": 45
+          },
+          "metrics_identical_across_repeats": true,
+          "median_tracker_only_fps": 419.024517627114,
+          "median_p95_update_ms": 3.8503180999924758,
+          "runs": [
+            {
+              "HOTA": 0.77608925925762,
+              "DetA": 0.7474254696433295,
+              "AssA": 0.8111630889585714,
+              "MOTA": 0.906930693069307,
+              "IDF1": 0.9513960703205792,
+              "ID_switches": 0,
+              "FP": 2,
+              "FN": 45,
+              "GT_detections": 505,
+              "tracker_detections": 462,
+              "original_output_rows": 462,
+              "retained_output_rows": 462,
+              "prediction_sha256": "36b7bca9e1f37c25906cd7d2c7ee82d732085487a7f796aba3e244dcc996c208",
+              "tracker_only_fps": 421.4044182124213,
+              "p95_update_ms": 3.7656620000063863
+            },
+            {
+              "HOTA": 0.77608925925762,
+              "DetA": 0.7474254696433295,
+              "AssA": 0.8111630889585714,
+              "MOTA": 0.906930693069307,
+              "IDF1": 0.9513960703205792,
+              "ID_switches": 0,
+              "FP": 2,
+              "FN": 45,
+              "GT_detections": 505,
+              "tracker_detections": 462,
+              "original_output_rows": 462,
+              "retained_output_rows": 462,
+              "prediction_sha256": "172d83b3b314ac21bba006fc5c63b56d0d57b9189d0f3b768dab70d5c0312025",
+              "tracker_only_fps": 329.0018442003272,
+              "p95_update_ms": 7.169559200019644
+            },
+            {
+              "HOTA": 0.77608925925762,
+              "DetA": 0.7474254696433295,
+              "AssA": 0.8111630889585714,
+              "MOTA": 0.906930693069307,
+              "IDF1": 0.9513960703205792,
+              "ID_switches": 0,
+              "FP": 2,
+              "FN": 45,
+              "GT_detections": 505,
+              "tracker_detections": 462,
+              "original_output_rows": 462,
+              "retained_output_rows": 462,
+              "prediction_sha256": "6386c0f5b5e0225b91417bcf59f182106a829823eaea519230f17ed4a06c37d7",
+              "tracker_only_fps": 419.024517627114,
+              "p95_update_ms": 3.8503180999924758
+            }
+          ]
+        },
+        "MVI_40701": {
+          "status": "complete",
+          "implementation": {
+            "implementation": "vendored BoxMOT bytetrack",
+            "config_sha256": "8c9120c3f6ff73f1615f517ba3eb89acce2d4c58289f33ba39b2e6c922b260a4",
+            "parameters": {
+              "min_conf": 0.1,
+              "track_thresh": 0.6,
+              "track_buffer": 30,
+              "match_thresh": 0.9,
+              "frame_rate": 25.0
+            }
+          },
+          "median_metrics": {
+            "HOTA": 0.9359902770551479,
+            "DetA": 0.9292890574688604,
+            "AssA": 0.9432823290352466,
+            "MOTA": 0.9868766404199475,
+            "IDF1": 0.9934810951760105,
+            "ID_switches": 0,
+            "FP": 5,
+            "FN": 0
+          },
+          "metrics_identical_across_repeats": true,
+          "median_tracker_only_fps": 502.79624746106305,
+          "median_p95_update_ms": 3.0275419499844243,
+          "runs": [
+            {
+              "HOTA": 0.9359902770551479,
+              "DetA": 0.9292890574688604,
+              "AssA": 0.9432823290352466,
+              "MOTA": 0.9868766404199475,
+              "IDF1": 0.9934810951760105,
+              "ID_switches": 0,
+              "FP": 5,
+              "FN": 0,
+              "GT_detections": 381,
+              "tracker_detections": 386,
+              "original_output_rows": 386,
+              "retained_output_rows": 386,
+              "prediction_sha256": "3ba233c9b8249d7ef5a5fdd2007a5d862ccc623190668e533dacfe70c46cc37b",
+              "tracker_only_fps": 547.0534120700098,
+              "p95_update_ms": 2.688387999990027
+            },
+            {
+              "HOTA": 0.9359902770551479,
+              "DetA": 0.9292890574688604,
+              "AssA": 0.9432823290352466,
+              "MOTA": 0.9868766404199475,
+              "IDF1": 0.9934810951760105,
+              "ID_switches": 0,
+              "FP": 5,
+              "FN": 0,
+              "GT_detections": 381,
+              "tracker_detections": 386,
+              "original_output_rows": 386,
+              "retained_output_rows": 386,
+              "prediction_sha256": "421ad7282e7afbe2d0fbc4e3f5bd66ee3d449993b7f7ab5f89ee821068c4794d",
+              "tracker_only_fps": 502.79624746106305,
+              "p95_update_ms": 3.0275419499844243
+            },
+            {
+              "HOTA": 0.9359902770551479,
+              "DetA": 0.9292890574688604,
+              "AssA": 0.9432823290352466,
+              "MOTA": 0.9868766404199475,
+              "IDF1": 0.9934810951760105,
+              "ID_switches": 0,
+              "FP": 5,
+              "FN": 0,
+              "GT_detections": 381,
+              "tracker_detections": 386,
+              "original_output_rows": 386,
+              "retained_output_rows": 386,
+              "prediction_sha256": "f8eb222322017ef1d93eea9c2562568484c8afa7dc6aa0ab451e2030be01409d",
+              "tracker_only_fps": 361.71627780245115,
+              "p95_update_ms": 3.8620028500076837
+            }
+          ]
+        }
+      }
+    },
+    "deepsort": {
+      "implementation": {
+        "implementation": "deep-sort-realtime 1.3.2 / MobileNetV2",
+        "input_confidence": 0.6,
+        "max_age": 30,
+        "n_init": 3,
+        "max_iou_distance": 0.7,
+        "max_cosine_distance": 0.2,
+        "nn_budget": 100,
+        "nms_max_overlap": 1.0
+      },
+      "pooled_metrics": {
+        "HOTA": 0.7808530214178738,
+        "DetA": 0.7424233481321538,
+        "AssA": 0.8281806807227148,
+        "MOTA": 0.8474737845567207,
+        "IDF1": 0.915687276443536,
+        "ID_switches": 1,
+        "FP": 9,
+        "FN": 150
+      },
+      "equal_scene_macro_metrics": {
+        "HOTA": 0.7854704249046663,
+        "DetA": 0.7644152563731621,
+        "AssA": 0.8098417791060635,
+        "MOTA": 0.8681489906393663,
+        "IDF1": 0.9259087561900842
+      },
+      "pooled_repeats": [
+        {
+          "HOTA": 0.7808530214178738,
+          "DetA": 0.7424233481321538,
+          "AssA": 0.8281806807227148,
+          "MOTA": 0.8474737845567207,
+          "IDF1": 0.915687276443536,
+          "ID_switches": 1,
+          "FP": 9,
+          "FN": 150
+        },
+        {
+          "HOTA": 0.7808530214178738,
+          "DetA": 0.7424233481321538,
+          "AssA": 0.8281806807227148,
+          "MOTA": 0.8474737845567207,
+          "IDF1": 0.915687276443536,
+          "ID_switches": 1,
+          "FP": 9,
+          "FN": 150
+        },
+        {
+          "HOTA": 0.7808530214178738,
+          "DetA": 0.7424233481321538,
+          "AssA": 0.8281806807227148,
+          "MOTA": 0.8474737845567207,
+          "IDF1": 0.915687276443536,
+          "ID_switches": 1,
+          "FP": 9,
+          "FN": 150
+        }
+      ],
+      "pooled_metrics_identical": true,
+      "pooled_tracker_only_fps": 9.742448323988055,
+      "pooled_tracker_fps_repeats": [
+        8.439381653500396,
+        10.777900563293956,
+        9.742448323988055
+      ],
+      "per_sequence": {
+        "MVI_39031": {
+          "status": "complete",
+          "implementation": {
+            "implementation": "deep-sort-realtime 1.3.2 / MobileNetV2",
+            "input_confidence": 0.6,
+            "max_age": 30,
+            "n_init": 3,
+            "max_iou_distance": 0.7,
+            "max_cosine_distance": 0.2,
+            "nn_budget": 100,
+            "nms_max_overlap": 1.0
+          },
+          "median_metrics": {
+            "HOTA": 0.7847195397481248,
+            "DetA": 0.7653596730648788,
+            "AssA": 0.8062203432531464,
+            "MOTA": 0.901840490797546,
+            "IDF1": 0.949685534591195,
+            "ID_switches": 0,
+            "FP": 4,
+            "FN": 12
+          },
+          "metrics_identical_across_repeats": true,
+          "median_tracker_only_fps": 19.118039698658215,
+          "median_p95_update_ms": 121.36309790002997,
+          "runs": [
+            {
+              "HOTA": 0.7847195397481248,
+              "DetA": 0.7653596730648788,
+              "AssA": 0.8062203432531464,
+              "MOTA": 0.901840490797546,
+              "IDF1": 0.949685534591195,
+              "ID_switches": 0,
+              "FP": 4,
+              "FN": 12,
+              "GT_detections": 163,
+              "tracker_detections": 155,
+              "original_output_rows": 155,
+              "retained_output_rows": 155,
+              "prediction_sha256": "2a2bf6508ddb930946b0834ed6e31f12f041f2d172d05c730d4c54cfb7f72f95",
+              "tracker_only_fps": 9.407148130893823,
+              "p95_update_ms": 319.8503446499868
+            },
+            {
+              "HOTA": 0.7847195397481248,
+              "DetA": 0.7653596730648788,
+              "AssA": 0.8062203432531464,
+              "MOTA": 0.901840490797546,
+              "IDF1": 0.949685534591195,
+              "ID_switches": 0,
+              "FP": 4,
+              "FN": 12,
+              "GT_detections": 163,
+              "tracker_detections": 155,
+              "original_output_rows": 155,
+              "retained_output_rows": 155,
+              "prediction_sha256": "2a2bf6508ddb930946b0834ed6e31f12f041f2d172d05c730d4c54cfb7f72f95",
+              "tracker_only_fps": 19.118039698658215,
+              "p95_update_ms": 121.36309790002997
+            },
+            {
+              "HOTA": 0.7847195397481248,
+              "DetA": 0.7653596730648788,
+              "AssA": 0.8062203432531464,
+              "MOTA": 0.901840490797546,
+              "IDF1": 0.949685534591195,
+              "ID_switches": 0,
+              "FP": 4,
+              "FN": 12,
+              "GT_detections": 163,
+              "tracker_detections": 155,
+              "original_output_rows": 155,
+              "retained_output_rows": 155,
+              "prediction_sha256": "2a2bf6508ddb930946b0834ed6e31f12f041f2d172d05c730d4c54cfb7f72f95",
+              "tracker_only_fps": 20.83685175730118,
+              "p95_update_ms": 107.57729344998666
+            }
+          ]
+        },
+        "MVI_39211": {
+          "status": "complete",
+          "implementation": {
+            "implementation": "deep-sort-realtime 1.3.2 / MobileNetV2",
+            "input_confidence": 0.6,
+            "max_age": 30,
+            "n_init": 3,
+            "max_iou_distance": 0.7,
+            "max_cosine_distance": 0.2,
+            "nn_budget": 100,
+            "nms_max_overlap": 1.0
+          },
+          "median_metrics": {
+            "HOTA": 0.6678457821360125,
+            "DetA": 0.6313464180110983,
+            "AssA": 0.7116287607197446,
+            "MOTA": 0.7524752475247525,
+            "IDF1": 0.8532731376975169,
+            "ID_switches": 1,
+            "FP": 0,
+            "FN": 124
+          },
+          "metrics_identical_across_repeats": true,
+          "median_tracker_only_fps": 8.051068183119819,
+          "median_p95_update_ms": 254.53362399994717,
+          "runs": [
+            {
+              "HOTA": 0.6678457821360125,
+              "DetA": 0.6313464180110983,
+              "AssA": 0.7116287607197446,
+              "MOTA": 0.7524752475247525,
+              "IDF1": 0.8532731376975169,
+              "ID_switches": 1,
+              "FP": 0,
+              "FN": 124,
+              "GT_detections": 505,
+              "tracker_detections": 381,
+              "original_output_rows": 381,
+              "retained_output_rows": 381,
+              "prediction_sha256": "2449c10dee31e11facdd6411b84c3437bc826f1e616b79d7a65c1af440fae8cc",
+              "tracker_only_fps": 7.560226126130576,
+              "p95_update_ms": 274.81132239999505
+            },
+            {
+              "HOTA": 0.6678457821360125,
+              "DetA": 0.6313464180110983,
+              "AssA": 0.7116287607197446,
+              "MOTA": 0.7524752475247525,
+              "IDF1": 0.8532731376975169,
+              "ID_switches": 1,
+              "FP": 0,
+              "FN": 124,
+              "GT_detections": 505,
+              "tracker_detections": 381,
+              "original_output_rows": 381,
+              "retained_output_rows": 381,
+              "prediction_sha256": "2449c10dee31e11facdd6411b84c3437bc826f1e616b79d7a65c1af440fae8cc",
+              "tracker_only_fps": 9.440018982111233,
+              "p95_update_ms": 186.69251579997305
+            },
+            {
+              "HOTA": 0.6678457821360125,
+              "DetA": 0.6313464180110983,
+              "AssA": 0.7116287607197446,
+              "MOTA": 0.7524752475247525,
+              "IDF1": 0.8532731376975169,
+              "ID_switches": 1,
+              "FP": 0,
+              "FN": 124,
+              "GT_detections": 505,
+              "tracker_detections": 381,
+              "original_output_rows": 381,
+              "retained_output_rows": 381,
+              "prediction_sha256": "2449c10dee31e11facdd6411b84c3437bc826f1e616b79d7a65c1af440fae8cc",
+              "tracker_only_fps": 8.051068183119819,
+              "p95_update_ms": 254.53362399994717
+            }
+          ]
+        },
+        "MVI_40701": {
+          "status": "complete",
+          "implementation": {
+            "implementation": "deep-sort-realtime 1.3.2 / MobileNetV2",
+            "input_confidence": 0.6,
+            "max_age": 30,
+            "n_init": 3,
+            "max_iou_distance": 0.7,
+            "max_cosine_distance": 0.2,
+            "nn_budget": 100,
+            "nms_max_overlap": 1.0
+          },
+          "median_metrics": {
+            "HOTA": 0.9038459528298617,
+            "DetA": 0.8965396780435092,
+            "AssA": 0.9116762333452996,
+            "MOTA": 0.9501312335958005,
+            "IDF1": 0.9747675962815405,
+            "ID_switches": 0,
+            "FP": 5,
+            "FN": 14
+          },
+          "metrics_identical_across_repeats": true,
+          "median_tracker_only_fps": 7.586102133228993,
+          "median_p95_update_ms": 213.32551610002494,
+          "runs": [
+            {
+              "HOTA": 0.9038459528298617,
+              "DetA": 0.8965396780435092,
+              "AssA": 0.9116762333452996,
+              "MOTA": 0.9501312335958005,
+              "IDF1": 0.9747675962815405,
+              "ID_switches": 0,
+              "FP": 5,
+              "FN": 14,
+              "GT_detections": 381,
+              "tracker_detections": 372,
+              "original_output_rows": 372,
+              "retained_output_rows": 372,
+              "prediction_sha256": "0dfb74945b9e574482e1b50c859c9852765107882c252dddc68ee5a89a3add16",
+              "tracker_only_fps": 8.60422991698824,
+              "p95_update_ms": 204.37108655000878
+            },
+            {
+              "HOTA": 0.9038459528298617,
+              "DetA": 0.8965396780435092,
+              "AssA": 0.9116762333452996,
+              "MOTA": 0.9501312335958005,
+              "IDF1": 0.9747675962815405,
+              "ID_switches": 0,
+              "FP": 5,
+              "FN": 14,
+              "GT_detections": 381,
+              "tracker_detections": 372,
+              "original_output_rows": 372,
+              "retained_output_rows": 372,
+              "prediction_sha256": "0dfb74945b9e574482e1b50c859c9852765107882c252dddc68ee5a89a3add16",
+              "tracker_only_fps": 7.586102133228993,
+              "p95_update_ms": 213.32551610002494
+            },
+            {
+              "HOTA": 0.9038459528298617,
+              "DetA": 0.8965396780435092,
+              "AssA": 0.9116762333452996,
+              "MOTA": 0.9501312335958005,
+              "IDF1": 0.9747675962815405,
+              "ID_switches": 0,
+              "FP": 5,
+              "FN": 14,
+              "GT_detections": 381,
+              "tracker_detections": 372,
+              "original_output_rows": 372,
+              "retained_output_rows": 372,
+              "prediction_sha256": "0dfb74945b9e574482e1b50c859c9852765107882c252dddc68ee5a89a3add16",
+              "tracker_only_fps": 6.67056019451152,
+              "p95_update_ms": 269.33413464997216
+            }
+          ]
+        }
+      }
+    }
+  }
+}

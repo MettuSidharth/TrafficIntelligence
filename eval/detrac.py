@@ -74,7 +74,7 @@ def prepare(xml,cache_path,output,first_frame=1):
     cache["detector"]["raw_cache_sha256"]=sha256(cache_path)
     cache["detector"]["roi_policy"]="Clip boxes; ignore if >0.5 box area overlaps any ignore rectangle"
     (output/"cache.json").write_text(json.dumps(cache,indent=2,allow_nan=False)+"\n")
-    meta={"source":"UA-DETRAC development subset (not official test leaderboard)",
+    meta={"source":f"UA-DETRAC {cache['source_kind']} subset (not official test leaderboard)",
           "sequence":tree.attrib.get("name"),"first_source_frame":first_frame,
           "frames":len(cache["frames"]),"annotation_sha256":sha256(xml),
           "raw_gt_count":raw_gt,"kept_gt_count":len(gt_rows),

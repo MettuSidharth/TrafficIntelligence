@@ -1,0 +1,95 @@
+{
+  "source_revision": "de18d2110ac93e94f9955029ee20341e4cd5ea61",
+  "reference_development_commit": "f9c922e193a490d164b699414a5961c2f662e79d",
+  "selection": "Original frozen five-sequence/500-frame plan interrupted by network policy block on HF CDN. Two full 100-frame planned test slices completed. No tracker outcomes used to decide which data was available; rainy and high-density cloudy scenes not downloaded. Primary completed planned slices only.",
+  "source_fps": 25,
+  "repeats": 3,
+  "discarded_warmup_sequences": 1,
+  "detector": {
+    "name": "YOLO",
+    "checkpoint_sha256": "f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36",
+    "ultralytics_version": "8.3.200",
+    "imgsz": 640,
+    "conf": 0.05,
+    "iou": 0.7,
+    "classes": [
+      2,
+      5,
+      7
+    ],
+    "device": "cpu",
+    "roi_policy": "Clip boxes; ignore if >0.5 box area overlaps any ignore rectangle"
+  },
+  "trackers": {
+    "ocsort": {
+      "implementation": "vendored BoxMOT ocsort",
+      "config_sha256": "02581622f104a93ce062a9128963849e93ac4260c730461a385d42cf17d056a3",
+      "parameters": {
+        "min_conf": 0.1,
+        "det_thresh": 0.6,
+        "max_age": 30,
+        "min_hits": 3,
+        "delta_t": 3,
+        "asso_func": "iou",
+        "use_byte": false,
+        "inertia": 0.1,
+        "Q_xy_scaling": 0.01,
+        "Q_s_scaling": 0.0001
+      }
+    },
+    "bytetrack": {
+      "implementation": "vendored BoxMOT bytetrack",
+      "config_sha256": "8c9120c3f6ff73f1615f517ba3eb89acce2d4c58289f33ba39b2e6c922b260a4",
+      "parameters": {
+        "min_conf": 0.1,
+        "track_thresh": 0.6,
+        "track_buffer": 30,
+        "match_thresh": 0.9,
+        "frame_rate": 25.0
+      }
+    },
+    "deepsort": {
+      "implementation": "deep-sort-realtime 1.3.2 / MobileNetV2",
+      "input_confidence": 0.6,
+      "max_age": 30,
+      "n_init": 3,
+      "max_iou_distance": 0.7,
+      "max_cosine_distance": 0.2,
+      "nn_budget": 100,
+      "nms_max_overlap": 1.0
+    }
+  },
+  "sequences": [
+    {
+      "sequence": "MVI_39031",
+      "split": "official test annotations (public research mirror)",
+      "first_frame": 1,
+      "frames": 100,
+      "annotation_total_frames": 1470,
+      "annotation_sha256": "95104c003013c9d9ec5c3a9ee033275a4ea1c6054cfa84cbf7dfd761afe0f0e6",
+      "camera_state": "unstable",
+      "weather": "sunny",
+      "raw_avg_vehicles_per_frame": 1.85,
+      "raw_peak_vehicles": 3,
+      "raw_annotated_vehicle_boxes": 185,
+      "boxes_with_occlusion_children": 0
+    },
+    {
+      "sequence": "MVI_39211",
+      "split": "official test annotations (public research mirror)",
+      "first_frame": 1,
+      "frames": 100,
+      "annotation_total_frames": 1566,
+      "annotation_sha256": "86e17975608eaa2d260d078ad84a30f601759f6c5572ebca2c1fc4a417c46b55",
+      "camera_state": "stable",
+      "weather": "sunny",
+      "raw_avg_vehicles_per_frame": 5.87,
+      "raw_peak_vehicles": 7,
+      "raw_annotated_vehicle_boxes": 587,
+      "boxes_with_occlusion_children": 0
+    }
+  ],
+  "original_plan_sha256": "9a9a70d11a45fc9d526b5cc38fea361c26cde07513ebeb755c3de3cbb849838c",
+  "original_planned_sequences": 5,
+  "original_planned_frames": 500
+}
