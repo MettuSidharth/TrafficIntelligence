@@ -144,21 +144,25 @@ def index():
 
     occlusion_data, occlusion_audit, occlusion_status = run_occlusion(run_dir)
 
-    # ── Tracked-video detection ────────────────────────────────────────
-    VIDEO_EXTS = (".mp4", ".avi", ".mkv", ".webm")
-
-    def _find_videos(directory):
-        """Return all video files under *directory* (recursive)."""
-        if directory and directory.is_dir():
-            return [f for f in directory.rglob("*") if f.suffix.lower() in VIDEO_EXTS]
-        return []
-
-    # STRICT MATCHING: Only look inside the selected run directory.
-    # Do NOT fall back to EXP_DIR or other runs to prevent mixing datasets.
-    videos = _find_videos(run_dir)
-    
-    # Exclude temporary ffmpeg files if any exist
-    videos = [v for v in videos if not v.name.startswith("temp_")]
+    # A nested analytics run is independent, even when its parent also has
+    # logs. Only scan this run's media, excluding all known child-run trees.
+    run_root = run_dir.resolve()
+    child_runs = [(RUNS_DIR / name).resolve() for name in all_runs
+                  if name != run_path and (RUNS_DIR / name).resolve().is_relative_to(run_root)]
+    video_exts = {".mp4", ".avi", ".mkv", ".webm"}
+    videos = []
+    if run_dir.is_dir():
+        for artifact in run_dir.rglob("*"):
+            if (artifact.suffix.lower() not in video_exts
+                    or artifact.name.startswith("temp_") or not artifact.is_file()):
+                continue
+            resolved = artifact.resolve()
+            if not resolved.is_relative_to(run_root):
+                continue
+            if any(resolved.is_relative_to(child) or artifact.absolute().is_relative_to(child)
+                   for child in child_runs):
+                continue
+            videos.append(artifact)
 
     selected_video = max(videos, key=lambda f: f.stat().st_mtime) if videos else None
     video_file = selected_video.name if selected_video else None
